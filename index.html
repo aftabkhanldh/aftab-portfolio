@@ -1,111 +1,232 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05030c">
-<title>Aftab Khan | Cybersecurity Analyst &amp; Penetration Tester</title>
-<meta name="description" content="Aftab Khan: penetration tester, malware analyst and builder from India. Break. Learn. Rebuild. See his projects, security work and ideas.">
-<meta name="google-site-verification" content="tvLBvrKNvE-2aZhCGoj2GpEk-NrIHNnOqtB3lZ1XEKs">
-<meta property="og:title" content="Aftab Khan | Penetration Tester &amp; Builder">
-<meta property="og:description" content="Break. Learn. Rebuild. Security work, projects and ideas.">
-<meta property="og:image" content="og.jpg">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305030c'/%3E%3Ctext x='32' y='42' font-size='28' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23a855f7'%3EAK%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#05080c">
+  <meta name="color-scheme" content="dark">
+
+  <title>Aftab Khan (AK) | Systems Architect • Full-Stack • Data Analyst</title>
+  <meta name="description" content="Aftab Khan (AK) — Systems Architect, Full-Stack builder, and Data Analyst from India. My life, my rule.">
+  <meta name="author" content="Aftab Khan">
+  <meta name="google-site-verification" content="tvLBvrKNvE-2aZhCGoj2GpEk-NrIHNnOqtB3lZ1XEKs">
+
+  <meta property="og:title" content="Aftab Khan (AK) | Systems Architect">
+  <meta property="og:description" content="Systems Architect • Full-Stack • Data Analyst. My life — my rule.">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2305080c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='8' fill='none' stroke='%23b08d57' stroke-opacity='0.6' stroke-width='1.5'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Georgia,serif' font-weight='700' text-anchor='middle' fill='%23b08d57'%3EAK%3C/text%3E%3C/svg%3E">
+
+  <link rel="preload" as="image" href="assets/bg-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/bg-desktop.webp" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/seal.webp" fetchpriority="high">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="lock">
+<body class="state-locked">
+  <a class="skip-link" href="#hero">Skip to content</a>
 
-<div id="zip" role="dialog" aria-label="Unzip to enter">
-  <div class="zp-hint">Slide the zipper down to open</div>
-  <div class="zteeth" id="zteeth"></div>
-  <button id="zpull" aria-label="Open site"><i></i></button>
-  <button id="zskip" class="zskip">Skip intro</button>
-</div>
-
-<canvas id="bg" aria-hidden="true"></canvas>
-<div class="bar" id="bar"></div>
-
-<header class="nav">
-  <a href="#top" class="logo">AK</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#arsenal">Arsenal</a><a href="#mind">Mind</a><a href="#contact">Contact</a></nav>
-  <button id="tbtn" class="tbtn" aria-label="Open terminal">&gt;_</button>
-</header>
-
-<main id="top">
-<section class="hero">
-  <div class="hl">
-    <p class="role"><i class="dot"></i><span id="role">Penetration Tester</span></p>
-    <h1 id="h1" data-t="Break. Learn. Rebuild.">Break. Learn. Rebuild.</h1>
-    <p class="lead">I'm Aftab Khan. I break into systems to make them safe, take malware apart to see how it thinks, and build apps that outlive their first version.</p>
-    <div class="btns"><a class="b pri" href="#work">See my work</a><a class="b" href="https://wa.me/918437519784" target="_blank" rel="noopener noreferrer">Talk on WhatsApp</a></div>
-    <p class="hint">Tip: press <kbd>~</kbd> or tap &gt;_ for a hidden terminal.</p>
-  </div>
-  <div class="hr tilt">
-    <div class="ring"></div>
-    <img src="profile.webp" width="640" height="645" alt="Aftab Khan, cybersecurity analyst and penetration tester" fetchpriority="high">
-    <span class="tag t1">pentest</span><span class="tag t2">malware</span><span class="tag t3">AI</span>
-  </div>
-</section>
-
-<div class="mq" aria-hidden="true"><div><span>Recon</span><span>Exploit</span><span>Reverse engineering</span><span>Malware analysis</span><span>Hardening</span><span>Supabase</span><span>Android</span><span>Prompt engineering</span><span>Recon</span><span>Exploit</span><span>Reverse engineering</span><span>Malware analysis</span><span>Hardening</span><span>Supabase</span><span>Android</span><span>Prompt engineering</span></div></div>
-
-<section id="work" class="sec">
-  <h2>Things I've built</h2>
-  <div class="grid">
-    <a class="card spot" href="https://the-aftab-archive.vercel.app" target="_blank" rel="noopener noreferrer"><h3>The Aftab Archive</h3><p>A living library of my ideas on physics, philosophy and the mind. Web app, Android app and an AI that answers from my own writing.</p><small>Live · Web + Android</small></a>
-    <div class="card spot"><h3>ORBIT AI</h3><p>A research console with Google login, screenshot OCR and a Supabase backend, built to turn raw data into decisions.</p><small>Web tool · Releases on GitHub</small></div>
-    <div class="card spot"><h3>AK Studio</h3><p>The private creator app behind the Archive. It publishes writing, audio and video and answers visitor chat.</p><small>Android · Private</small></div>
-  </div>
-</section>
-
-<section id="arsenal" class="sec">
-  <h2>What I do</h2>
-  <div class="grid g4">
-    <div class="card spot"><h3>Offense</h3><p>Web and network pentests, vulnerability assessment, clear reports you can act on.</p></div>
-    <div class="card spot"><h3>Malware</h3><p>Static and dynamic analysis, behaviour mapping, writing down what the sample really does.</p></div>
-    <div class="card spot"><h3>Build</h3><p>Secure web and Android apps with Supabase, auth and row-level security done properly.</p></div>
-    <div class="card spot"><h3>AI</h3><p>Prompt engineering and AI workflows for creators, with guardrails.</p></div>
-  </div>
-  <p class="also">Also on the ground: phone unlocking and repair, photography and editing, financial advisory, cyber cafe operations.</p>
-</section>
-
-<section id="mind" class="sec mind">
-  <h2>Beyond the code</h2>
-  <blockquote>Existence has no inherent meaning. We write our own.</blockquote>
-  <p class="lead">Quantum physics, the singularity, consciousness and free will keep me up at night. I'm writing the book I've wanted to write since childhood, and The Aftab Archive is where it grows. Hafiz-e-Quran (27 Paara), BSc Computer Science.</p>
-</section>
-
-<section id="contact" class="sec">
-  <h2>Let's build something</h2>
-  <div class="cw">
-    <div class="links">
-      <a href="mailto:help.24x7.ak@gmail.com">help.24x7.ak@gmail.com</a>
-      <a href="https://wa.me/918437519784" target="_blank" rel="noopener noreferrer">WhatsApp +91 84375 19784</a>
-      <a href="https://instagram.com/aftab.khan.in" target="_blank" rel="noopener noreferrer">Instagram @aftab.khan.in</a>
-      <a href="https://threads.net/@aftab.khan.in" target="_blank" rel="noopener noreferrer">Threads @aftab.khan.in</a>
+  <!-- ===== LIVING SCENE (shared continuous backdrop) ===== -->
+  <div class="living-scene" id="livingScene" aria-hidden="true">
+    <div class="scene-layer scene-bg-wrap" data-parallax="bg">
+      <picture class="scene-picture">
+        <source media="(max-width: 768px)" srcset="assets/bg-mobile.webp" width="1080" height="1920">
+        <img
+          src="assets/bg-desktop.webp"
+          width="1920"
+          height="1080"
+          alt=""
+          class="scene-bg-img"
+          decoding="sync"
+          fetchpriority="high"
+        >
+      </picture>
     </div>
-    <form id="cf" class="cf">
-      <label for="n">Name</label><input id="n" name="name" autocomplete="name" required>
-      <label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required>
-      <label for="m">What do you need?</label><textarea id="m" name="message" rows="4" required></textarea>
-      <button class="b pri" type="submit">Send via WhatsApp</button>
-      <p id="fn" class="hint" role="status">Opens WhatsApp with your message ready to send.</p>
-    </form>
+
+    <div class="scene-vignette"></div>
+    <div class="scene-shaft" id="sceneShaft"></div>
+    <canvas class="dust-canvas" id="dustCanvas"></canvas>
+
+    <div class="fog-layer fog-far" id="fogFar"></div>
+    <div class="fog-layer fog-near" id="fogNear"></div>
+    <div class="floor-shimmer"></div>
+
+    <div class="bat-layer bat-back" id="batBackLayer"></div>
   </div>
-</section>
-</main>
-<footer>© 2026 Aftab Khan</footer>
 
-<div id="term" class="term" role="dialog" aria-label="Terminal" hidden>
-  <div class="th"><span>ak@void:~</span><button id="tx" aria-label="Close terminal">×</button></div>
-  <div id="tout" class="tout" aria-live="polite"></div>
-  <label class="tin"><span>$</span><input id="tcmd" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Terminal command"></label>
-</div>
+  <!-- ===== HUD FRAME (persistent chrome) ===== -->
+  <header class="hud-top">
+    <a href="#hero" class="hud-logo-link" id="hudLogoLink" aria-label="Aftab Khan Home">
+      <span class="hud-logo-crop">
+        <img
+          src="assets/logo-bat.webp"
+          width="900"
+          height="900"
+          alt="AK bronze bat emblem"
+          class="hud-logo-img"
+          decoding="async"
+        >
+        <span class="hud-logo-sheen" aria-hidden="true"></span>
+      </span>
+    </a>
 
-<script src="script.js" defer></script>
+    <div class="hud-telemetry" aria-label="Live browser telemetry">
+      <span class="tel-item"><span id="telFps">--</span> FPS</span>
+      <span class="tel-sep" aria-hidden="true">//</span>
+      <span class="tel-item" id="telViewport">----×----</span>
+      <span class="tel-sep" aria-hidden="true">//</span>
+      <span class="tel-item" id="telTime">--:--:--</span>
+    </div>
+  </header>
+
+  <nav class="hud-ruler" id="hudRuler" aria-label="Section index">
+    <button type="button" class="ruler-tick is-active" data-ruler="00" aria-label="Section 00: Replay pre-boot ritual">
+      <span class="ruler-num">00</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </button>
+    <a href="#hero" class="ruler-tick" data-ruler="01" aria-label="Section 01: Hero">
+      <span class="ruler-num">01</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <span class="ruler-tick is-dim" data-ruler="02" aria-hidden="true"><span class="ruler-num">02</span><span class="ruler-mark"></span></span>
+    <span class="ruler-tick is-dim" data-ruler="03" aria-hidden="true"><span class="ruler-num">03</span><span class="ruler-mark"></span></span>
+    <span class="ruler-tick is-dim" data-ruler="04" aria-hidden="true"><span class="ruler-num">04</span><span class="ruler-mark"></span></span>
+    <span class="ruler-tick is-dim" data-ruler="05" aria-hidden="true"><span class="ruler-num">05</span><span class="ruler-mark"></span></span>
+    <span class="ruler-tick is-dim" data-ruler="06" aria-hidden="true"><span class="ruler-num">06</span><span class="ruler-mark"></span></span>
+    <span class="ruler-tick is-dim" data-ruler="07" aria-hidden="true"><span class="ruler-num">07</span><span class="ruler-mark"></span></span>
+    <span class="ruler-tick is-dim" data-ruler="08" aria-hidden="true"><span class="ruler-num">08</span><span class="ruler-mark"></span></span>
+    <span class="ruler-tick is-dim" data-ruler="09" aria-hidden="true"><span class="ruler-num">09</span><span class="ruler-mark"></span></span>
+  </nav>
+
+  <div class="hud-scroll" id="hudScroll" hidden aria-hidden="true">SCROLL</div>
+
+  <!-- ===== SECTION 00: PRE-BOOT RITUAL GATE ===== -->
+  <section class="gate" id="gate" data-section="00" aria-label="Pre-boot ritual gate">
+    <div class="gate-veil" aria-hidden="true"></div>
+    <div class="gate-fog gate-fog-left" aria-hidden="true"></div>
+    <div class="gate-fog gate-fog-right" aria-hidden="true"></div>
+    <div class="gate-flare" aria-hidden="true"></div>
+
+    <div class="gate-inner">
+      <div class="seal-stage" id="sealStage">
+        <!-- Outer bronze hairline tick rings strictly outside seal edge (never touches Urdu text) -->
+        <svg class="seal-dial-svg" id="sealDialSvg" viewBox="0 0 600 600" aria-hidden="true">
+          <g class="dial-ring dial-ring-outer" id="dialRingOuter"></g>
+          <g class="dial-ring dial-ring-inner" id="dialRingInner"></g>
+          <g class="dial-crosshairs">
+            <line x1="300" y1="12" x2="300" y2="54"/>
+            <line x1="300" y1="546" x2="300" y2="588"/>
+            <line x1="12" y1="300" x2="54" y2="300"/>
+            <line x1="546" y1="300" x2="588" y2="300"/>
+          </g>
+          <circle class="dial-track" cx="300" cy="300" r="248"></circle>
+          <circle class="dial-progress" id="dialProgress" cx="300" cy="300" r="248"></circle>
+        </svg>
+
+        <!-- Inner bronze aperture glow strictly inside the open center hole (r <= 11% of seal) -->
+        <div class="seal-iris-pulse" aria-hidden="true"></div>
+
+        <button
+          type="button"
+          class="seal-control"
+          id="sealControl"
+          role="slider"
+          aria-label="Hold and rotate the seal in a circle, or hold Space or Enter, to unlock home"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-valuetext="Handshake 0 percent"
+        >
+          <span class="seal-rotor" id="sealRotor">
+            <img
+              src="assets/seal.webp"
+              width="1200"
+              height="1200"
+              alt=""
+              class="seal-img"
+              draggable="false"
+              decoding="sync"
+              fetchpriority="high"
+            >
+          </span>
+        </button>
+      </div>
+
+      <div class="gate-prompt">
+        <p class="gate-instruction">[ HOLD &amp; ROTATE SEAL TO UNLOCK HOME ]</p>
+        <p class="gate-handshake" aria-live="polite" aria-atomic="true">
+          HANDSHAKE: <span id="handshakePct">0%</span>
+        </p>
+        <button type="button" class="gate-skip" id="gateSkip">Skip</button>
+      </div>
+    </div>
+
+    <div class="gate-meta">
+      <p class="meta-primary">PRE-BOOT RITUAL // AFTAB KHAN</p>
+      <p class="meta-secondary">MY LIFE — MY RULE</p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 01: HERO ===== -->
+  <main id="main">
+    <section class="hero" id="hero" data-section="01" aria-label="Aftab Khan">
+      <!-- Z-layer: Giant metallic name BEHIND cutout -->
+      <div class="hero-name-layer" data-parallax="text">
+        <h1 class="hero-name" id="heroName" aria-label="Aftab Khan">
+          <span class="name-word" data-word="AFTAB" aria-hidden="true">
+            <span class="ch" data-ch="A">A</span><span class="ch" data-ch="F">F</span><span class="ch" data-ch="T">T</span><span class="ch" data-ch="A">A</span><span class="ch" data-ch="B">B</span>
+          </span>
+          <span class="name-word" data-word="KHAN" aria-hidden="true">
+            <span class="ch" data-ch="K">K</span><span class="ch" data-ch="H">H</span><span class="ch" data-ch="A">A</span><span class="ch" data-ch="N">N</span>
+          </span>
+        </h1>
+      </div>
+
+      <!-- Z-layer: Hero cutout OVER letters -->
+      <div class="hero-person-layer" data-parallax="person">
+        <div class="hero-person-frame">
+          <img
+            src="assets/ak-hero.webp"
+            width="1000"
+            height="1266"
+            alt="Aftab Khan standing in a black coat"
+            class="hero-person-img"
+            decoding="async"
+          >
+        </div>
+      </div>
+
+      <!-- Full-width floor contact fade so coat hem blends seamlessly with zero side edges -->
+      <div class="hero-person-fade" aria-hidden="true"></div>
+
+      <!-- Foreground bats layer (sparse, framing edges) -->
+      <div class="bat-layer bat-front" id="batFrontLayer" aria-hidden="true"></div>
+
+      <!-- Lower-right Urdu signature -->
+      <p class="hero-urdu" lang="ur" dir="rtl">آفتاب</p>
+
+      <!-- Bottom-left architect identity -->
+      <div class="hero-meta">
+        <p class="meta-primary">SYSTEMS ARCHITECT • FULL-STACK • DATA ANALYST</p>
+        <p class="meta-secondary">MY LIFE — MY RULE</p>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <style>
+      .gate { display: none !important; }
+      body.state-locked { overflow: auto !important; }
+      .hero .ch, .hero-person-frame, .hero-urdu, .hero-meta { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+
+  <script src="script.js" defer></script>
 </body>
 </html>

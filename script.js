@@ -1,58 +1,998 @@
-const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ==========================================================================
+   AFTAB KHAN (AK) — V2.0 "2050 DARK ARCHITECT" (PART 1)
+   Vanilla JS only • Zero frameworks • Zero fake metrics
+   Saare tunable values neeche ek hi CONFIG object mein hain.
+   ========================================================================== */
 
-/* ZIPPER INTRO */
-const zip=$('#zip'),pull=$('#zpull');
-['l','r'].forEach(c=>{const d=document.createElement('div');d.className='zp '+c;d.innerHTML='<b>AK</b>';zip.prepend(d)});
-let y=0,drag=false,opened=false;
-const H=()=>innerHeight,setY=v=>{y=v;zip.style.setProperty('--y',v+'px');zip.style.setProperty('--gap',(v/H())*(innerWidth/2)*1.2+'px')};
-function open(){if(opened)return;opened=true;setY(H());zip.classList.add('done');document.body.classList.remove('lock');setTimeout(()=>zip.remove(),1100);start()}
-pull.addEventListener('pointerdown',e=>{drag=true;pull.setPointerCapture(e.pointerId)});
-pull.addEventListener('pointermove',e=>{if(drag)setY(Math.max(0,Math.min(H(),e.clientY-30)))});
-const rel=()=>{if(!drag)return;drag=false;if(y>H()*.8)return open();(function back(){if(drag||opened)return;setY(y*.82);if(y>1)requestAnimationFrame(back);else setY(0)})()};
-pull.addEventListener('pointerup',rel);pull.addEventListener('pointercancel',rel);
-pull.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();open()}});
-$('#zskip').onclick=open;
+const CONFIG = {
+  // === GATE / SEAL ("Pre-boot ritual") ===
+  seal: {
+    turnsToUnlock: 1.5,         // Unlock ke liye kitne poore gol chakkar chahiye (1.5 = 540 deg)
+    dragSensitivity: 0.84,      // Halka wazan/resistance (chhota = bhari feel)
+    minMoveRad: 0.008,          // Chhote jitter ignore karne ke liye
+    deadzonePx: 14,             // Seal ke bilkul center ke paas jump rokne ke liye
+    snapBackPctPerSec: 16,      // Jaldi chhodne par kitni speed se wapas 0% aaye
+    idleSpinDegPerSec: 4.5,     // Idle halat mein seal kitni dheeme ghoome
+    vibrateEnabled: true,       // Mobile support ho to halke haptics
+    vibrateStepPct: 8,          // Har kitne % pe halka vibrate tick ho
+    vibrateDurationMs: 12,      // Vibration kitni der ka ho
+    keyFillPctPerSec: 52,       // Space / Enter hold karne pe bharne ki speed
+    unlockDurationMs: 1150,     // 100% hone ke baad gate khulne ka animation time
+    reducedUnlockMs: 280,       // Reduced-motion mode mein fast fade
+    rememberInSession: true,    // Tab reload pe dobara gate na aaye (sessionStorage)
+    storageKey: "ak_v2_gate_unlocked"
+  },
 
-/* TEXT SCRAMBLE + ROLE TYPER */
-function scramble(el,txt){if(RM){el.textContent=txt;return}const ch='!<>-_\\/[]{}=+*^?#01';let f=0;const t=setInterval(()=>{el.textContent=[...txt].map((c,i)=>c===' '||i<f/2?c:ch[Math.random()*ch.length|0]).join('');if(++f>txt.length*2+6){el.textContent=txt;clearInterval(t)}},34)}
-const roles=['Penetration Tester','Malware Analyst','Cybersecurity Analyst','AI Prompt Engineer','Digital Polymath'];
-function start(){const h=$('#h1');scramble(h,h.dataset.t);let r=0,el=$('#role');setInterval(()=>{r=(r+1)%roles.length;scramble(el,roles[r])},2600)}
+  // === BATS (SVG silhouettes + perched-then-startled) ===
+  bats: {
+    normalCount: 4,             // Normal phone/desktop pe ek saath active bat pool
+    lowCount: 2,                // 2GB RAM / low FPS mode mein kam bats
+    minIntervalMs: 2800,        // Agle bat ke aane ka min gap
+    maxIntervalMs: 7600,        // Agle bat ke aane ka max gap
+    minDurationMs: 4200,        // Screen cross karne ka min time (fast bat)
+    maxDurationMs: 8800,        // Screen cross karne ka max time (slow distant bat)
+    minSizePx: 28,              // Sabse chhota door wala bat
+    maxSizePx: 74,              // Sabse bada paas wala bat
+    frontChance: 0.28,          // Kitne % bats Aftab ke aage se guzrein
+    perchChance: 0.34,          // Kitne % chance pe bat pillar pe baith kar ude
+    perchMinWaitMs: 2600,       // Baithne ke baad udne se pehle min wait
+    perchMaxWaitMs: 5600        // Baithne ke baad udne se pehle max wait
+  },
 
-/* BACKGROUND NETWORK */
-const cv=$('#bg'),cx=cv.getContext('2d');let W,Hh,pts=[],mx=-999,my=-999;
-function size(){const d=Math.min(devicePixelRatio||1,1.5);W=cv.width=innerWidth*d;Hh=cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);const n=innerWidth<700?34:64;pts=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}
-function draw(){cx.clearRect(0,0,innerWidth,innerHeight);for(const p of pts){if(!RM){p.x+=p.vx;p.y+=p.vy}if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1}
-for(let i=0;i<pts.length;i++){const a=pts[i];cx.fillStyle='rgba(168,85,247,.8)';cx.fillRect(a.x,a.y,2,2);for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){cx.strokeStyle=`rgba(168,85,247,${.22*(1-d/130)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
-const m=Math.hypot(a.x-mx,a.y-my);if(m<170){cx.strokeStyle=`rgba(34,211,238,${.5*(1-m/170)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}}
-if(!RM&&!document.hidden)requestAnimationFrame(draw)}
-size();addEventListener('resize',size);addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});draw();
+  // === LIGHT BEAM DUST (canvas strictly beam ke andar) ===
+  dust: {
+    normalParticles: 24,        // Normal devices pe dust particles
+    lowParticles: 10,           // Low RAM / low FPS mode mein dust particles
+    minSizePx: 0.9,             // Chhota dust speck
+    maxSizePx: 2.3,             // Bada dust speck
+    minSpeedY: 0.08,            // Dheeme upar/neeche behna
+    maxSpeedY: 0.24,
+    maxDriftX: 0.14,            // Halka side drift
+    maxDpr: 1.5                 // 2GB Android GPU memory bachane ke liye DPR cap
+  },
 
-/* SCROLL BAR, REVEAL, SPOTLIGHT, TILT */
-const bar=$('#bar');let tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${m>0?scrollY/m:0})`;tk=false})},{passive:true});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll('.card,.sec h2,.mind blockquote,.cf,.links').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%4)*80+'ms';io.observe(el)});
-document.querySelectorAll('.spot').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}));
-const tl=$('.tilt');if(tl&&matchMedia('(hover:hover)').matches&&!RM){tl.addEventListener('pointermove',e=>{const r=tl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tl.style.transform=`perspective(700px) rotateY(${x*18}deg) rotateX(${-y*18}deg)`});tl.addEventListener('pointerleave',()=>tl.style.transform='')}
+  // === FOG & ATMOSPHERE (CSS vars yahan se sync hoti hain) ===
+  fog: {
+    farSpeedSec: 46,            // Door wali dhund ka drift time
+    nearSpeedSec: 28,           // Paas wali dhund ka drift time
+    shaftBreathSec: 9,          // Light beam ka breathe cycle
+    floorShimmerSec: 7          // Gheeley farsh ka halka shimmer
+  },
 
-/* CONTACT FORM */
-$('#cf').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),t=`Hi Aftab, I'm ${f.get('name')} (${f.get('email')}).\n\n${f.get('message')}`;open_('https://wa.me/918437519784?text='+encodeURIComponent(t));$('#fn').textContent='Opening WhatsApp. Your message is ready to send.';e.target.reset()});
-const open_=u=>window.open(u,'_blank','noopener,noreferrer');
+  // === 3-LAYER PARALLAX (bg, text, person) ===
+  parallax: {
+    bgStrength: 8,              // Sabse peeche wala corridor (kam hile)
+    textStrength: 18,           // Beechwale letters
+    personStrength: 28,         // Sabse aage Aftab cutout (zyada depth)
+    smoothing: 0.08,            // Motion ki narmi (0.04 = slow, 0.15 = snappy)
+    enableGyro: true,           // Mobile tilt parallax (safe optional fallback)
+    gyroMaxDeg: 18              // Maximum tilt angle mapping
+  },
 
-/* TERMINAL */
-const term=$('#term'),out=$('#tout'),inp=$('#tcmd');
-const cmds={
-help:'Commands: whoami, projects, arsenal, mind, contact, sudo hire, clear, exit',
-whoami:'<b>Aftab Khan</b>\nPenetration tester, malware analyst, builder.\nINTJ. IQ 136. Hafiz-e-Quran (27 Paara). BSc Computer Science.\nMotto: Break. Learn. Rebuild.',
-projects:'The Aftab Archive  - web + Android + Aftab AI (live)\nORBIT AI           - research console (Supabase, OCR)\nAK Studio          - private creator app',
-arsenal:'Offense: web/network pentest, vuln assessment\nMalware: static + dynamic analysis\nBuild: Supabase, Android, secure auth + RLS\nAI: prompt engineering, workflows',
-mind:'"Existence has no inherent meaning. We write our own."\nTopics: quantum physics, singularity, consciousness, free will.',
-contact:'help.24x7.ak@gmail.com\nWhatsApp +91 84375 19784\nInstagram @aftab.khan.in'};
-const log=(h)=>{out.insertAdjacentHTML('beforeend',h+'\n');out.scrollTop=out.scrollHeight};
-function tOpen(){term.hidden=false;if(!out.textContent)log('AK terminal v2050. Type <b>help</b>.');inp.focus()}
-const tClose=()=>{term.hidden=true};
-$('#tbtn').onclick=()=>term.hidden?tOpen():tClose();$('#tx').onclick=tClose;
-addEventListener('keydown',e=>{if(e.key==='~'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();term.hidden?tOpen():tClose()}if(e.key==='Escape')tClose()});
-inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=inp.value.trim().toLowerCase();inp.value='';log('<b>$</b> '+c.replace(/</g,'&lt;'));
-if(c==='clear')out.innerHTML='';else if(c==='exit')tClose();else if(c==='sudo hire'){log('Access granted. Opening WhatsApp...');open_('https://wa.me/918437519784?text='+encodeURIComponent('Hi Aftab, I found your terminal. Let\'s talk.'))}
-else if(cmds[c])log(cmds[c]);else if(c)log('command not found: '+c.replace(/</g,'&lt;')+'. Try help.')});
+  // === METALLIC SHIMMER ===
+  shimmer: {
+    nameIntervalMs: 6800,       // "AFTAB KHAN" pe glint wave kitni der baad aaye
+    letterStaggerMs: 65,        // Ek letter se agle letter ka gap
+    logoIntervalMs: 9000        // Top-left bat logo bronze sheen cycle
+  },
+
+  // === AUTO QUALITY SCALING ===
+  quality: {
+    lowMemoryGb: 2,             // <= 2GB RAM pe auto low mode
+    lowCores: 4,                // <= 4 CPU cores pe low mode check
+    lowFpsThreshold: 36,        // Isse neeche FPS jaye to quality drop
+    fpsWindowMs: 1000,          // Kitni der ka FPS average measure ho
+    dropsBeforeLow: 3           // Kitni baar low FPS aane pe downgrade ho
+  },
+
+  // === HONEST TELEMETRY ===
+  telemetry: {
+    clockIntervalMs: 1000       // Local clock update interval
+  }
+};
+
+(() => {
+  "use strict";
+
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const prefersReduced = () => reducedMotionQuery.matches;
+
+  // Apply CONFIG timings to CSS custom properties (single source of truth)
+  const root = document.documentElement;
+  root.style.setProperty("--fog-far-sec", `${CONFIG.fog.farSpeedSec}s`);
+  root.style.setProperty("--fog-near-sec", `${CONFIG.fog.nearSpeedSec}s`);
+  root.style.setProperty("--shaft-breath-sec", `${CONFIG.fog.shaftBreathSec}s`);
+  root.style.setProperty("--floor-shimmer-sec", `${CONFIG.fog.floorShimmerSec}s`);
+  root.style.setProperty("--logo-sheen-sec", `${CONFIG.shimmer.logoIntervalMs / 1000}s`);
+  root.style.setProperty(
+    "--unlock-ms",
+    `${prefersReduced() ? CONFIG.seal.reducedUnlockMs : CONFIG.seal.unlockDurationMs}ms`
+  );
+
+  // DOM references
+  const body = document.body;
+  const gate = document.getElementById("gate");
+  const sealStage = document.getElementById("sealStage");
+  const sealControl = document.getElementById("sealControl");
+  const sealRotor = document.getElementById("sealRotor");
+  const dialRingOuter = document.getElementById("dialRingOuter");
+  const dialRingInner = document.getElementById("dialRingInner");
+  const dialProgress = document.getElementById("dialProgress");
+  const handshakePctEl = document.getElementById("handshakePct");
+  const gateSkip = document.getElementById("gateSkip");
+  const hudLogoLink = document.getElementById("hudLogoLink");
+  const hudScroll = document.getElementById("hudScroll");
+  const telFps = document.getElementById("telFps");
+  const telViewport = document.getElementById("telViewport");
+  const telTime = document.getElementById("telTime");
+  const batBackLayer = document.getElementById("batBackLayer");
+  const batFrontLayer = document.getElementById("batFrontLayer");
+  const dustCanvas = document.getElementById("dustCanvas");
+  const heroChars = Array.from(document.querySelectorAll("#heroName .ch"));
+  const parallaxLayers = {
+    bg: document.querySelector('[data-parallax="bg"]'),
+    text: document.querySelector('[data-parallax="text"]'),
+    person: document.querySelector('[data-parallax="person"]')
+  };
+
+  // Runtime state
+  let isTabHidden = document.hidden;
+  let isUnlocked = false;
+  let isUnlocking = false;
+  let isLowQuality = detectInitialLowQuality();
+  let mainRafId = null;
+  let lastFrameTime = performance.now();
+
+  if (isLowQuality) {
+    body.classList.add("quality-low");
+  }
+
+  // ===== INITIAL LOW-END DETECTION =====
+  function detectInitialLowQuality() {
+    const mem = navigator.deviceMemory;
+    const cores = navigator.hardwareConcurrency;
+    if (typeof mem === "number" && mem <= CONFIG.quality.lowMemoryGb) return true;
+    if (typeof cores === "number" && cores <= CONFIG.quality.lowCores && mem !== undefined && mem <= 3) return true;
+    return false;
+  }
+
+  // ===== SAFE SESSION STORAGE =====
+  function readUnlockedSession() {
+    if (!CONFIG.seal.rememberInSession) return false;
+    try {
+      return window.sessionStorage.getItem(CONFIG.seal.storageKey) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function writeUnlockedSession(val) {
+    if (!CONFIG.seal.rememberInSession) return;
+    try {
+      if (val) {
+        window.sessionStorage.setItem(CONFIG.seal.storageKey, "1");
+      } else {
+        window.sessionStorage.removeItem(CONFIG.seal.storageKey);
+      }
+    } catch {
+      // Storage blocked or private mode — gracefully ignore
+    }
+  }
+
+  // ===== BUILD OUTER BRONZE SVG TICK RINGS (strictly outside seal edge!) =====
+  // seal.webp radius inside 140% viewBox(600) is 214.3 — all ticks live at r >= 224
+  function buildBronzeDialRings() {
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const cx = 300;
+    const cy = 300;
+
+    function addTick(parent, angleDeg, r1, r2, width, opacity) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const line = document.createElementNS(SVG_NS, "line");
+      line.setAttribute("x1", (cx + Math.cos(rad) * r1).toFixed(2));
+      line.setAttribute("y1", (cy + Math.sin(rad) * r1).toFixed(2));
+      line.setAttribute("x2", (cx + Math.cos(rad) * r2).toFixed(2));
+      line.setAttribute("y2", (cy + Math.sin(rad) * r2).toFixed(2));
+      line.setAttribute("stroke-width", width);
+      line.setAttribute("stroke-opacity", opacity);
+      parent.appendChild(line);
+    }
+
+    if (dialRingOuter) {
+      for (let i = 0; i < 120; i++) {
+        const major = i % 10 === 0;
+        const mid = i % 5 === 0;
+        const len = major ? 16 : mid ? 10 : 6;
+        addTick(dialRingOuter, i * 3, 262, 262 + len, major ? "1.6" : "0.9", major ? "0.95" : "0.52");
+      }
+    }
+
+    if (dialRingInner) {
+      for (let i = 0; i < 72; i++) {
+        const major = i % 6 === 0;
+        const len = major ? 11 : 5;
+        addTick(dialRingInner, i * 5, 226, 226 + len, major ? "1.35" : "0.85", major ? "0.82" : "0.42");
+      }
+    }
+  }
+
+  // ===== PROGRESS RING SETUP =====
+  const RING_RADIUS = 248;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+  if (dialProgress) {
+    dialProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    dialProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+  }
+
+  // ===== SEAL INTERACTION STATE & PHYSICS =====
+  const totalRadToUnlock = CONFIG.seal.turnsToUnlock * Math.PI * 2;
+  const sealState = {
+    progressPct: 0,       // 0..100
+    visualDeg: 0,         // Current physical rotation shown on seal
+    idleDeg: 0,           // Slow ambient drift
+    dragging: false,
+    pointerId: null,
+    lastAngle: null,
+    lastVibeStep: 0,
+    keyHeld: false
+  };
+
+  function updateSealUI() {
+    const pct = Math.max(0, Math.min(100, sealState.progressPct));
+    const rounded = Math.round(pct);
+    if (handshakePctEl) handshakePctEl.textContent = `${rounded}%`;
+    if (sealControl) {
+      sealControl.setAttribute("aria-valuenow", String(rounded));
+      sealControl.setAttribute("aria-valuetext", `Handshake ${rounded} percent`);
+    }
+    if (dialProgress) {
+      const offset = RING_CIRCUMFERENCE * (1 - pct / 100);
+      dialProgress.style.strokeDashoffset = offset.toFixed(2);
+    }
+    if (sealRotor) {
+      const scale = sealState.dragging ? 1.022 : 1;
+      const totalDeg = sealState.idleDeg + sealState.visualDeg;
+      sealRotor.style.transform = `rotate(${totalDeg.toFixed(2)}deg) scale(${scale})`;
+    }
+  }
+
+  function triggerHapticTick(pct) {
+    if (!CONFIG.seal.vibrateEnabled) return;
+    if (typeof navigator.vibrate !== "function") return;
+    const step = Math.floor(pct / CONFIG.seal.vibrateStepPct);
+    if (step > sealState.lastVibeStep) {
+      sealState.lastVibeStep = step;
+      try {
+        navigator.vibrate(CONFIG.seal.vibrateDurationMs);
+      } catch {
+        // Silently ignore if blocked by browser policy
+      }
+    }
+  }
+
+  function getPointerAngle(clientX, clientY) {
+    const rect = sealControl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < CONFIG.seal.deadzonePx) return null;
+    return Math.atan2(dy, dx);
+  }
+
+  function wrapDeltaAngle(delta) {
+    if (delta > Math.PI) return delta - Math.PI * 2;
+    if (delta < -Math.PI) return delta + Math.PI * 2;
+    return delta;
+  }
+
+  function completeUnlock(viaSkip = false) {
+    if (isUnlocked || isUnlocking) return;
+    isUnlocking = true;
+    sealState.dragging = false;
+    sealState.keyHeld = false;
+    sealState.progressPct = 100;
+    updateSealUI();
+    writeUnlockedSession(true);
+
+    if (viaSkip) {
+      root.style.setProperty("--unlock-ms", `${CONFIG.seal.reducedUnlockMs}ms`);
+    } else if (CONFIG.seal.vibrateEnabled && typeof navigator.vibrate === "function") {
+      try { navigator.vibrate([18, 40, 26]); } catch {}
+    }
+
+    if (gate) gate.classList.add("is-unlocking");
+    setActiveRuler("01");
+
+    const waitMs = (viaSkip || prefersReduced())
+      ? CONFIG.seal.reducedUnlockMs
+      : CONFIG.seal.unlockDurationMs;
+
+    window.setTimeout(() => {
+      revealHeroState(false);
+    }, Math.round(waitMs * 0.45));
+
+    window.setTimeout(() => {
+      if (gate) {
+        gate.classList.remove("is-unlocking");
+        gate.classList.add("is-hidden");
+        gate.setAttribute("aria-hidden", "true");
+      }
+      isUnlocking = false;
+      updateScrollCue();
+      // Reset CSS duration token back to normal for future replay
+      root.style.setProperty(
+        "--unlock-ms",
+        `${prefersReduced() ? CONFIG.seal.reducedUnlockMs : CONFIG.seal.unlockDurationMs}ms`
+      );
+    }, waitMs);
+  }
+
+  function revealHeroState(instant = false) {
+    isUnlocked = true;
+    body.classList.remove("state-locked");
+    body.classList.add("state-unlocked");
+
+    // Apply staggered letter delays right before reveal
+    heroChars.forEach((ch, idx) => {
+      if (instant || prefersReduced()) {
+        ch.style.transitionDelay = "0s";
+      } else {
+        ch.style.transitionDelay = `${(idx * 55)}ms`;
+      }
+    });
+
+    if (instant && gate) {
+      gate.classList.add("is-hidden");
+      gate.setAttribute("aria-hidden", "true");
+    }
+
+    setActiveRuler("01");
+    updateScrollCue();
+    scheduleShimmerWave(true);
+  }
+
+  function replayGate() {
+    if (isUnlocking) return;
+    isUnlocked = false;
+    sealState.progressPct = 0;
+    sealState.visualDeg = 0;
+    sealState.lastVibeStep = 0;
+    sealState.dragging = false;
+    sealState.keyHeld = false;
+    parallax.targetX = 0;
+    parallax.targetY = 0;
+    parallax.currX = 0;
+    parallax.currY = 0;
+    if (sealStage) sealStage.style.transform = "translate3d(0, 0, 0)";
+    writeUnlockedSession(false);
+
+    heroChars.forEach((ch) => {
+      ch.style.transitionDelay = "0s";
+      ch.classList.remove("is-glint");
+    });
+
+    body.classList.remove("state-unlocked");
+    body.classList.add("state-locked");
+    if (gate) {
+      gate.classList.remove("is-hidden", "is-unlocking");
+      gate.removeAttribute("aria-hidden");
+    }
+    updateSealUI();
+    setActiveRuler("00");
+    updateScrollCue();
+    if (sealControl) sealControl.focus({ preventScroll: true });
+  }
+
+  // Pointer events (touch + mouse unified)
+  if (sealControl) {
+    sealControl.addEventListener("pointerdown", (e) => {
+      if (isUnlocked || isUnlocking) return;
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      sealState.dragging = true;
+      sealState.pointerId = e.pointerId;
+      sealState.lastAngle = getPointerAngle(e.clientX, e.clientY);
+      sealControl.classList.add("is-dragging");
+      try { sealControl.setPointerCapture(e.pointerId); } catch {}
+      updateSealUI();
+    });
+
+    sealControl.addEventListener("pointermove", (e) => {
+      if (!sealState.dragging || e.pointerId !== sealState.pointerId) return;
+      if (isUnlocked || isUnlocking) return;
+      const angle = getPointerAngle(e.clientX, e.clientY);
+      if (angle === null) return;
+      if (sealState.lastAngle === null) {
+        sealState.lastAngle = angle;
+        return;
+      }
+
+      const rawDelta = wrapDeltaAngle(angle - sealState.lastAngle);
+      sealState.lastAngle = angle;
+      const absDelta = Math.abs(rawDelta);
+
+      if (absDelta < CONFIG.seal.minMoveRad || absDelta > 1.2) return;
+
+      const resisted = rawDelta * CONFIG.seal.dragSensitivity;
+      sealState.visualDeg += (resisted * 180) / Math.PI;
+
+      const addedPct = (Math.abs(resisted) / totalRadToUnlock) * 100;
+      sealState.progressPct = Math.min(100, sealState.progressPct + addedPct);
+      triggerHapticTick(sealState.progressPct);
+      updateSealUI();
+
+      if (sealState.progressPct >= 100) {
+        completeUnlock(false);
+      }
+    });
+
+    function releaseDrag(e) {
+      if (!sealState.dragging) return;
+      if (e && sealState.pointerId !== null && e.pointerId !== sealState.pointerId) return;
+      sealState.dragging = false;
+      sealState.pointerId = null;
+      sealState.lastAngle = null;
+      sealControl.classList.remove("is-dragging");
+      updateSealUI();
+    }
+
+    sealControl.addEventListener("pointerup", releaseDrag);
+    sealControl.addEventListener("pointercancel", releaseDrag);
+
+    // Keyboard fallback (hold Space or Enter to fill handshake)
+    sealControl.addEventListener("keydown", (e) => {
+      if (isUnlocked || isUnlocking) return;
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        sealState.keyHeld = true;
+      }
+    });
+
+    sealControl.addEventListener("keyup", (e) => {
+      if (e.code === "Space" || e.code === "Enter") {
+        sealState.keyHeld = false;
+      }
+    });
+
+    sealControl.addEventListener("blur", () => {
+      sealState.keyHeld = false;
+    });
+  }
+
+  if (gateSkip) {
+    gateSkip.addEventListener("click", () => completeUnlock(true));
+  }
+
+  // ===== RULER + INTERSECTION OBSERVER =====
+  const rulerButtons = Array.from(document.querySelectorAll("[data-ruler]"));
+  const sections = Array.from(document.querySelectorAll("section[data-section]"));
+
+  function setActiveRuler(code) {
+    rulerButtons.forEach((el) => {
+      const match = el.getAttribute("data-ruler") === code;
+      el.classList.toggle("is-active", match);
+      if (match && (el.tagName === "A" || el.tagName === "BUTTON")) {
+        el.setAttribute("aria-current", "true");
+      } else {
+        el.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  if ("IntersectionObserver" in window && sections.length > 0) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!isUnlocked && !isUnlocking) {
+          setActiveRuler("00");
+          return;
+        }
+        let best = null;
+        entries.forEach((entry) => {
+          const code = entry.target.getAttribute("data-section");
+          if (isUnlocked && code === "00") return;
+          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+            best = entry;
+          }
+        });
+        if (best) {
+          const code = best.target.getAttribute("data-section");
+          if (code) setActiveRuler(code);
+        }
+      },
+      { threshold: [0.25, 0.55, 0.8] }
+    );
+    sections.forEach((sec) => io.observe(sec));
+  }
+
+  // Clicking ruler 00 replays pre-boot ritual cleanly
+  const ruler00 = document.querySelector('[data-ruler="00"]');
+  if (ruler00) {
+    ruler00.addEventListener("click", () => {
+      if (isUnlocked) replayGate();
+    });
+  }
+
+  if (hudLogoLink) {
+    hudLogoLink.addEventListener("click", (e) => {
+      if (!isUnlocked) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  // ===== SCROLL CUE (hidden unless page actually scrolls!) =====
+  function updateScrollCue() {
+    if (!hudScroll) return;
+    const isScrollable = isUnlocked && (document.documentElement.scrollHeight > window.innerHeight + 8);
+    hudScroll.hidden = !isScrollable;
+  }
+
+  // ===== 3-LAYER PARALLAX (pointer + optional mobile gyro) =====
+  const parallax = {
+    targetX: 0,
+    targetY: 0,
+    currX: 0,
+    currY: 0
+  };
+
+  window.addEventListener("pointermove", (e) => {
+    if (prefersReduced()) return;
+    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    parallax.targetX = Math.max(-1, Math.min(1, nx));
+    parallax.targetY = Math.max(-1, Math.min(1, ny));
+  }, { passive: true });
+
+  window.addEventListener("pointerleave", () => {
+    parallax.targetX = 0;
+    parallax.targetY = 0;
+  }, { passive: true });
+
+  if (CONFIG.parallax.enableGyro && typeof window.DeviceOrientationEvent !== "undefined") {
+    const canAutoListen = typeof window.DeviceOrientationEvent.requestPermission !== "function";
+    if (canAutoListen) {
+      window.addEventListener("deviceorientation", (e) => {
+        if (prefersReduced() || isTabHidden) return;
+        if (e.gamma === null || e.beta === null) return;
+        const max = CONFIG.parallax.gyroMaxDeg;
+        parallax.targetX = Math.max(-1, Math.min(1, e.gamma / max));
+        parallax.targetY = Math.max(-1, Math.min(1, (e.beta - 45) / max));
+      }, { passive: true });
+    }
+  }
+
+  function applyParallax() {
+    if (prefersReduced()) return;
+    const s = CONFIG.parallax.smoothing;
+    parallax.currX += (parallax.targetX - parallax.currX) * s;
+    parallax.currY += (parallax.targetY - parallax.currY) * s;
+
+    const px = parallax.currX;
+    const py = parallax.currY;
+
+    if (parallaxLayers.bg) {
+      parallaxLayers.bg.style.transform =
+        `translate3d(${(-px * CONFIG.parallax.bgStrength).toFixed(2)}px, ${(-py * CONFIG.parallax.bgStrength * 0.7).toFixed(2)}px, 0)`;
+    }
+    if (parallaxLayers.text) {
+      parallaxLayers.text.style.transform =
+        `translate3d(${(px * CONFIG.parallax.textStrength).toFixed(2)}px, ${(py * CONFIG.parallax.textStrength * 0.6).toFixed(2)}px, 0)`;
+    }
+    if (parallaxLayers.person) {
+      parallaxLayers.person.style.transform =
+        `translate3d(${(px * CONFIG.parallax.personStrength).toFixed(2)}px, ${(py * CONFIG.parallax.personStrength * 0.35).toFixed(2)}px, 0)`;
+    }
+    if (sealStage && !isUnlocked && !isUnlocking) {
+      sealStage.style.transform =
+        `translate3d(${(px * 9).toFixed(2)}px, ${(py * 7).toFixed(2)}px, 0)`;
+    }
+  }
+
+  // ===== REALISTIC BLACK BAT SILHOUETTES (SVG pool + perched-then-startled) =====
+  const BAT_SVG_MARKUP = `
+    <svg class="bat-svg" viewBox="0 0 120 56" aria-hidden="true">
+      <g class="bat-wing bat-wing-l">
+        <path d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z"/>
+      </g>
+      <g class="bat-wing bat-wing-r">
+        <path d="M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z"/>
+      </g>
+      <path class="bat-body" d="M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/>
+    </svg>
+  `;
+
+  const PERCH_SPOTS = [
+    { xPct: 16, yPct: 33 },
+    { xPct: 84, yPct: 26 },
+    { xPct: 11, yPct: 62 },
+    { xPct: 87, yPct: 58 }
+  ];
+
+  const bats = [];
+
+  function rand(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function createBatPool() {
+    if (!batBackLayer || !batFrontLayer) return;
+    batBackLayer.innerHTML = "";
+    batFrontLayer.innerHTML = "";
+    bats.length = 0;
+
+    const count = isLowQuality ? CONFIG.bats.lowCount : CONFIG.bats.normalCount;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("div");
+      el.className = "bat-entity";
+      el.innerHTML = BAT_SVG_MARKUP;
+      batBackLayer.appendChild(el);
+      bats.push({
+        el,
+        mode: "idle",
+        waitMs: rand(400, CONFIG.bats.maxIntervalMs * 0.65),
+        elapsed: 0,
+        duration: 5000,
+        startX: 0,
+        startY: 0,
+        endX: 0,
+        endY: 0,
+        arcY: 0,
+        size: 46,
+        alpha: 0.78,
+        facing: 1,
+        perchX: 0,
+        perchY: 0
+      });
+    }
+  }
+
+  function spawnBatFlight(bat, fromPerch = false) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const isFront = !fromPerch && Math.random() < CONFIG.bats.frontChance && !isLowQuality;
+    const targetLayer = isFront ? batFrontLayer : batBackLayer;
+    if (bat.el.parentElement !== targetLayer) {
+      targetLayer.appendChild(bat.el);
+    }
+
+    const size = fromPerch
+      ? rand(32, 46)
+      : isFront
+        ? rand(CONFIG.bats.maxSizePx * 0.78, CONFIG.bats.maxSizePx)
+        : rand(CONFIG.bats.minSizePx, CONFIG.bats.maxSizePx * 0.72);
+
+    bat.size = size;
+    bat.el.style.width = `${size.toFixed(0)}px`;
+    bat.el.style.height = `${(size * 0.46).toFixed(0)}px`;
+    bat.el.style.setProperty("--flap-ms", `${Math.round(rand(220, 340))}ms`);
+
+    bat.alpha = isFront ? rand(0.75, 0.94) : rand(0.45, 0.8);
+    bat.duration = rand(CONFIG.bats.minDurationMs, CONFIG.bats.maxDurationMs) * (fromPerch ? 0.68 : 1);
+    bat.elapsed = 0;
+
+    if (fromPerch) {
+      const goRight = bat.perchX < w * 0.5;
+      bat.startX = bat.perchX;
+      bat.startY = bat.perchY;
+      bat.endX = goRight ? w + size * 2 : -size * 2;
+      bat.endY = rand(h * 0.04, h * 0.34);
+      bat.arcY = -rand(28, 70);
+      bat.facing = goRight ? 1 : -1;
+    } else {
+      const goRight = Math.random() > 0.5;
+      bat.startX = goRight ? -size * 2 : w + size * 2;
+      bat.endX = goRight ? w + size * 2 : -size * 2;
+      // Keep bats framing upper/mid corridor rather than blocking face/bottom copy
+      bat.startY = rand(h * 0.08, h * 0.54);
+      bat.endY = rand(h * 0.06, h * 0.48);
+      bat.arcY = rand(-56, 48);
+      bat.facing = goRight ? 1 : -1;
+    }
+
+    bat.mode = "flying";
+    bat.el.classList.remove("is-perched");
+    bat.el.classList.add("is-flying");
+  }
+
+  function spawnBatPerch(bat) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const spot = PERCH_SPOTS[Math.floor(Math.random() * PERCH_SPOTS.length)];
+    if (bat.el.parentElement !== batBackLayer) {
+      batBackLayer.appendChild(bat.el);
+    }
+
+    bat.size = rand(30, 42);
+    bat.perchX = (spot.xPct / 100) * w;
+    bat.perchY = (spot.yPct / 100) * h;
+    bat.alpha = rand(0.55, 0.78);
+    bat.elapsed = 0;
+    bat.duration = rand(CONFIG.bats.perchMinWaitMs, CONFIG.bats.perchMaxWaitMs);
+    bat.mode = "perched";
+
+    bat.el.style.width = `${bat.size.toFixed(0)}px`;
+    bat.el.style.height = `${(bat.size * 0.46).toFixed(0)}px`;
+    bat.el.classList.remove("is-flying");
+    bat.el.classList.add("is-perched");
+    bat.el.style.opacity = bat.alpha.toFixed(2);
+    bat.el.style.transform = `translate3d(${bat.perchX.toFixed(1)}px, ${bat.perchY.toFixed(1)}px, 0) scaleY(-1)`;
+  }
+
+  function stepBats(dtMs) {
+    if (prefersReduced()) return;
+    bats.forEach((bat) => {
+      if (bat.mode === "idle") {
+        bat.waitMs -= dtMs;
+        if (bat.waitMs <= 0) {
+          if (Math.random() < CONFIG.bats.perchChance) {
+            spawnBatPerch(bat);
+          } else {
+            spawnBatFlight(bat, false);
+          }
+        }
+        return;
+      }
+
+      bat.elapsed += dtMs;
+      if (bat.mode === "perched") {
+        if (bat.elapsed >= bat.duration) {
+          spawnBatFlight(bat, true);
+        }
+        return;
+      }
+
+      if (bat.mode === "flying") {
+        const t = Math.min(1, bat.elapsed / bat.duration);
+        const x = bat.startX + (bat.endX - bat.startX) * t;
+        const yBase = bat.startY + (bat.endY - bat.startY) * t;
+        const yArc = Math.sin(t * Math.PI) * bat.arcY;
+        const bob = Math.sin(t * Math.PI * 6) * 5;
+        const scale = 0.88 + Math.sin(t * Math.PI) * 0.24;
+        const fade = t < 0.08 ? t / 0.08 : t > 0.92 ? (1 - t) / 0.08 : 1;
+
+        bat.el.style.opacity = (bat.alpha * fade).toFixed(2);
+        bat.el.style.transform =
+          `translate3d(${x.toFixed(1)}px, ${(yBase + yArc + bob).toFixed(1)}px, 0) scaleX(${bat.facing}) scale(${scale.toFixed(2)})`;
+
+        if (t >= 1) {
+          bat.mode = "idle";
+          bat.el.classList.remove("is-flying", "is-perched");
+          bat.el.style.opacity = "0";
+          bat.waitMs = rand(CONFIG.bats.minIntervalMs, CONFIG.bats.maxIntervalMs);
+        }
+      }
+    });
+  }
+
+  // ===== DUST PARTICLES (small canvas strictly clipped to light beam) =====
+  let dustCtx = dustCanvas ? dustCanvas.getContext("2d") : null;
+  let dustW = 0;
+  let dustH = 0;
+  let dustParticles = [];
+
+  function resizeDustCanvas() {
+    if (!dustCanvas || !dustCtx) return;
+    const dpr = Math.min(CONFIG.dust.maxDpr, window.devicePixelRatio || 1);
+    dustW = window.innerWidth;
+    dustH = window.innerHeight;
+    dustCanvas.width = Math.round(dustW * dpr);
+    dustCanvas.height = Math.round(dustH * dpr);
+    dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function createDustPool() {
+    const count = isLowQuality ? CONFIG.dust.lowParticles : CONFIG.dust.normalParticles;
+    dustParticles = [];
+    for (let i = 0; i < count; i++) {
+      dustParticles.push(makeDustParticle(true));
+    }
+  }
+
+  function makeDustParticle(randomY) {
+    return {
+      x: Math.random() * (dustW || window.innerWidth),
+      y: randomY ? Math.random() * (dustH || window.innerHeight) : (dustH || window.innerHeight) + 10,
+      r: rand(CONFIG.dust.minSizePx, CONFIG.dust.maxSizePx),
+      vy: -rand(CONFIG.dust.minSpeedY, CONFIG.dust.maxSpeedY),
+      vx: rand(-CONFIG.dust.maxDriftX, CONFIG.dust.maxDriftX),
+      alpha: rand(0.18, 0.56),
+      phase: rand(0, Math.PI * 2)
+    };
+  }
+
+  function stepDust(nowSec) {
+    if (!dustCtx || prefersReduced()) return;
+    dustCtx.clearRect(0, 0, dustW, dustH);
+    for (let i = 0; i < dustParticles.length; i++) {
+      const p = dustParticles[i];
+      p.x += p.vx + Math.sin(nowSec * 0.6 + p.phase) * 0.08;
+      p.y += p.vy;
+      if (p.y < -12 || p.x < -12 || p.x > dustW + 12) {
+        dustParticles[i] = makeDustParticle(false);
+        continue;
+      }
+      const twinkle = 0.72 + Math.sin(nowSec * 1.4 + p.phase) * 0.28;
+      dustCtx.fillStyle = `rgba(216, 228, 236, ${(p.alpha * twinkle).toFixed(3)})`;
+      dustCtx.beginPath();
+      dustCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      dustCtx.fill();
+    }
+  }
+
+  // ===== METALLIC SHIMMER WAVE (opacity-only per-letter glint) =====
+  let shimmerTimer = null;
+
+  function triggerShimmerWave() {
+    if (isTabHidden || !isUnlocked || prefersReduced() || heroChars.length === 0) return;
+    heroChars.forEach((ch, idx) => {
+      ch.classList.remove("is-glint");
+      window.setTimeout(() => {
+        if (!isTabHidden && isUnlocked) ch.classList.add("is-glint");
+      }, idx * CONFIG.shimmer.letterStaggerMs);
+      window.setTimeout(() => {
+        ch.classList.remove("is-glint");
+      }, idx * CONFIG.shimmer.letterStaggerMs + 1050);
+    });
+  }
+
+  function scheduleShimmerWave(first = false) {
+    if (shimmerTimer) window.clearTimeout(shimmerTimer);
+    if (prefersReduced()) return;
+    const wait = first ? 1800 : CONFIG.shimmer.nameIntervalMs;
+    shimmerTimer = window.setTimeout(() => {
+      triggerShimmerWave();
+      scheduleShimmerWave(false);
+    }, wait);
+  }
+
+  // ===== HONEST LIVE TELEMETRY + AUTO QUALITY SCALING =====
+  let fpsFrameCount = 0;
+  let fpsWindowStart = performance.now();
+  let consecutiveLowFps = 0;
+
+  function updateViewportTelemetry() {
+    if (telViewport) {
+      telViewport.textContent = `${window.innerWidth}×${window.innerHeight}`;
+    }
+  }
+
+  function updateClockTelemetry() {
+    if (!telTime) return;
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    const ss = String(d.getSeconds()).padStart(2, "0");
+    telTime.textContent = `${hh}:${mm}:${ss}`;
+  }
+
+  function sampleFps(now) {
+    fpsFrameCount++;
+    const elapsed = now - fpsWindowStart;
+    if (elapsed >= CONFIG.quality.fpsWindowMs) {
+      const measured = Math.round((fpsFrameCount * 1000) / elapsed);
+      if (telFps) telFps.textContent = String(measured);
+      fpsFrameCount = 0;
+      fpsWindowStart = now;
+
+      // Auto downgrade quality if FPS stays consistently low
+      if (!isLowQuality && !prefersReduced() && measured > 0 && measured < CONFIG.quality.lowFpsThreshold) {
+        consecutiveLowFps++;
+        if (consecutiveLowFps >= CONFIG.quality.dropsBeforeLow) {
+          isLowQuality = true;
+          body.classList.add("quality-low");
+          createBatPool();
+          createDustPool();
+        }
+      } else {
+        consecutiveLowFps = 0;
+      }
+    }
+  }
+
+  // ===== MAIN UNIFIED RAF LOOP =====
+  function tick(now) {
+    if (isTabHidden) {
+      mainRafId = null;
+      return;
+    }
+
+    const dtMs = Math.min(80, Math.max(0, now - lastFrameTime));
+    const dtSec = dtMs / 1000;
+    lastFrameTime = now;
+
+    // 1. Gate seal idle spin, keyboard fill, or spring snap-back
+    if (!isUnlocked && !isUnlocking) {
+      if (!prefersReduced()) {
+        sealState.idleDeg = (sealState.idleDeg + CONFIG.seal.idleSpinDegPerSec * dtSec) % 360;
+      }
+
+      if (sealState.keyHeld) {
+        const add = CONFIG.seal.keyFillPctPerSec * dtSec;
+        sealState.progressPct = Math.min(100, sealState.progressPct + add);
+        sealState.visualDeg += (add / 100) * CONFIG.seal.turnsToUnlock * 360;
+        triggerHapticTick(sealState.progressPct);
+        if (sealState.progressPct >= 100) {
+          completeUnlock(false);
+        }
+      } else if (!sealState.dragging && sealState.progressPct > 0) {
+        const drop = CONFIG.seal.snapBackPctPerSec * dtSec;
+        sealState.progressPct = Math.max(0, sealState.progressPct - drop);
+        sealState.visualDeg *= Math.pow(0.25, dtSec);
+        sealState.lastVibeStep = Math.floor(sealState.progressPct / CONFIG.seal.vibrateStepPct);
+      }
+
+      updateSealUI();
+    }
+
+    // 2. Living scene updates
+    applyParallax();
+    stepBats(dtMs);
+    stepDust(now / 1000);
+
+    // 3. Honest FPS measurement
+    sampleFps(now);
+
+    mainRafId = window.requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (mainRafId !== null || isTabHidden) return;
+    lastFrameTime = performance.now();
+    fpsFrameCount = 0;
+    fpsWindowStart = lastFrameTime;
+    mainRafId = window.requestAnimationFrame(tick);
+  }
+
+  // ===== VISIBILITY PAUSE (saves battery/CPU when tab hidden) =====
+  document.addEventListener("visibilitychange", () => {
+    isTabHidden = document.hidden;
+    body.classList.toggle("is-paused", isTabHidden);
+    if (isTabHidden) {
+      if (mainRafId !== null) {
+        window.cancelAnimationFrame(mainRafId);
+        mainRafId = null;
+      }
+      if (shimmerTimer) {
+        window.clearTimeout(shimmerTimer);
+        shimmerTimer = null;
+      }
+    } else {
+      startLoop();
+      if (isUnlocked) scheduleShimmerWave(false);
+    }
+  });
+
+  // ===== RESIZE HANDLER =====
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (resizeTimer) window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      updateViewportTelemetry();
+      resizeDustCanvas();
+      updateScrollCue();
+    }, 120);
+  }, { passive: true });
+
+  // ===== BOOT =====
+  buildBronzeDialRings();
+  resizeDustCanvas();
+  createDustPool();
+  createBatPool();
+  updateViewportTelemetry();
+  updateClockTelemetry();
+  window.setInterval(() => {
+    if (!isTabHidden) updateClockTelemetry();
+  }, CONFIG.telemetry.clockIntervalMs);
+
+  if (readUnlockedSession()) {
+    revealHeroState(true);
+  } else {
+    setActiveRuler("00");
+    updateSealUI();
+  }
+
+  updateScrollCue();
+  startLoop();
+})();
