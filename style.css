@@ -1479,7 +1479,7 @@ html {
 
 @media (max-width: 768px) {
   .corridor-section {
-    padding: 78px 34px 64px 16px;
+    padding: 88px 36px 64px 16px;
   }
 
   .origin-layout {
@@ -1562,6 +1562,7 @@ html {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  pointer-events: none;
 }
 
 .door-card {
@@ -1576,6 +1577,7 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
 }
 
 .door-card.is-archive {
@@ -1598,6 +1600,7 @@ html {
   height: 100%;
   border-radius: 2px;
   -webkit-user-drag: none;
+  pointer-events: auto;
 }
 
 .door-link:focus-visible {
@@ -1706,12 +1709,17 @@ html {
   margin-top: 2px;
 }
 
+.door-stage:focus-visible {
+  outline: 1px solid rgba(176, 141, 87, 0.45);
+  outline-offset: 6px;
+}
+
 .ecosystem-controls {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  margin-top: clamp(46px, 7vh, 70px);
+  margin-top: clamp(72px, 10.5vh, 96px);
 }
 
 .orbit-hint {
@@ -1734,8 +1742,8 @@ html {
 
 .orbit-slider-line {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 12px;
+  right: 12px;
   top: 50%;
   height: 1px;
   background: repeating-linear-gradient(
@@ -1756,15 +1764,28 @@ html {
 
 .orbit-slider-thumb {
   position: absolute;
-  left: 0;
+  left: 12px;
+  right: 12px;
   top: 50%;
-  width: 24px;
   height: 3px;
-  background: var(--bronze);
-  transform: translate3d(0, -50%, 0);
+  transform: translate3d(0%, -50%, 0);
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
+
+.orbit-slider-thumb::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 0;
+  width: 24px;
+  height: 3px;
+  background: var(--bronze);
+}
+
+.orbit-slider-thumb[data-pos="0"] { transform: translate3d(0%, -50%, 0); }
+.orbit-slider-thumb[data-pos="1"] { transform: translate3d(50%, -50%, 0); }
+.orbit-slider-thumb[data-pos="2"] { transform: translate3d(100%, -50%, 0); }
 
 .orbit-dot {
   position: relative;
@@ -1803,19 +1824,19 @@ html {
   }
 
   .door-card {
-    width: clamp(148px, 43vw, 196px);
+    width: clamp(134px, 38vw, 184px);
   }
 
   .door-card.is-archive {
-    width: clamp(162px, 47vw, 212px);
+    width: clamp(146px, 41vw, 198px);
   }
 
   .door-urdu-live {
-    font-size: clamp(2.4rem, 10.5vw, 3.4rem);
+    font-size: clamp(1.9rem, 8vw, 2.9rem);
   }
 
   .ecosystem-controls {
-    margin-top: 62px;
+    margin-top: 66px;
   }
 }
 

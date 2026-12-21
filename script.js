@@ -1187,9 +1187,10 @@ const CONFIG = {
   function layoutDoors() {
     if (doorCards.length === 0) return;
     const isMobile = window.innerWidth <= 768;
-    const spreadX = isMobile ? Math.min(window.innerWidth * 0.34, 152) : Math.min(window.innerWidth * 0.25, 320);
-    const sideZ = isMobile ? -120 : -180;
-    const sideRot = isMobile ? 22 : 24;
+    const spreadX = isMobile ? Math.min(window.innerWidth * 0.30, 114) : Math.min(window.innerWidth * 0.25, 320);
+    const sideZ = 0; // Keep >= 0 so Chromium 3D hit-testing never swallows side-door taps/clicks
+    const focusedZ = isMobile ? 80 : 120;
+    const sideRot = isMobile ? 24 : 24;
     const dragNorm = carousel.dragOffsetPx / Math.max(120, CONFIG.ecosystem.dragPxPerDoor);
 
     doorCards.forEach((card, idx) => {
@@ -1197,8 +1198,8 @@ const CONFIG = {
       const isFocused = slot === 0;
       const shiftX = slot * spreadX + dragNorm * (spreadX * 0.45);
       const rotY = slot * -sideRot + dragNorm * 8;
-      const z = isFocused ? 40 : sideZ;
-      const scale = isFocused ? 1 : 0.84;
+      const z = isFocused ? focusedZ : sideZ;
+      const scale = isFocused ? (isMobile ? 0.94 : 0.96) : (isMobile ? 0.72 : 0.78);
 
       card.classList.toggle("is-focused", isFocused);
       card.style.zIndex = isFocused ? "4" : "2";
@@ -1223,11 +1224,7 @@ const CONFIG = {
     });
 
     if (orbitThumb) {
-      const pct = carousel.activeIdx * 50;
-      // Slider track width minus thumb width (24px) mapped via CSS percentage
-      const sliderW = Math.min(260, window.innerWidth * 0.72);
-      const thumbX = ((sliderW - 24) * pct) / 100;
-      orbitThumb.style.transform = `translate3d(${thumbX.toFixed(1)}px, -50%, 0)`;
+      orbitThumb.setAttribute("data-pos", String(carousel.activeIdx));
     }
   }
 
@@ -1238,23 +1235,32 @@ const CONFIG = {
   }
 
   if (doorStage) {
+    let capturedPointer = false;
+
     doorStage.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       carousel.isDragging = true;
       carousel.didMove = false;
+      capturedPointer = false;
       carousel.startX = e.clientX;
       carousel.lastX = e.clientX;
       carousel.lastTime = performance.now();
       carousel.velocityX = 0;
       carousel.pointerId = e.pointerId;
-      doorStage.classList.add("is-dragging");
-      try { doorStage.setPointerCapture(e.pointerId); } catch {}
     });
 
     doorStage.addEventListener("pointermove", (e) => {
       if (!carousel.isDragging || e.pointerId !== carousel.pointerId) return;
       const dx = e.clientX - carousel.startX;
-      if (Math.abs(dx) > 8) carousel.didMove = true;
+      if (Math.abs(dx) > 8) {
+        carousel.didMove = true;
+        if (!capturedPointer) {
+          capturedPointer = true;
+          doorStage.classList.add("is-dragging");
+          try { doorStage.setPointerCapture(e.pointerId); } catch {}
+        }
+      }
+      if (!carousel.didMove) return;
       const now = performance.now();
       const dt = Math.max(8, now - carousel.lastTime);
       carousel.velocityX = (e.clientX - carousel.lastX) / dt;
@@ -1267,19 +1273,21 @@ const CONFIG = {
     function endDoorDrag(e) {
       if (!carousel.isDragging) return;
       if (e && carousel.pointerId !== null && e.pointerId !== carousel.pointerId) return;
+      const wasDrag = carousel.didMove;
       carousel.isDragging = false;
+      capturedPointer = false;
       doorStage.classList.remove("is-dragging");
 
-      // Inertia projection + snap
-      const projected = carousel.dragOffsetPx + carousel.velocityX * 140;
-      if (projected > 55) {
-        // Dragged right -> pull left door to center
-        setActiveDoor(carousel.activeIdx + 1);
-      } else if (projected < -55) {
-        // Dragged left -> pull right door to center
-        setActiveDoor(carousel.activeIdx + 2);
-      } else {
-        setActiveDoor(carousel.activeIdx);
+      if (wasDrag) {
+        // Inertia projection + snap
+        const projected = carousel.dragOffsetPx + carousel.velocityX * 140;
+        if (projected > 55) {
+          setActiveDoor(carousel.activeIdx + 1);
+        } else if (projected < -55) {
+          setActiveDoor(carousel.activeIdx + 2);
+        } else {
+          setActiveDoor(carousel.activeIdx);
+        }
       }
       carousel.pointerId = null;
       window.setTimeout(() => { carousel.didMove = false; }, 60);
