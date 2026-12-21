@@ -80,9 +80,64 @@ const CONFIG = {
   quality: {
     lowMemoryGb: 2,             // <= 2GB RAM pe auto low mode
     lowCores: 4,                // <= 4 CPU cores pe low mode check
-    lowFpsThreshold: 36,        // Isse neeche FPS jaye to quality drop
+    lowFpsThreshold: 45,        // Isse neeche FPS jaye to quality drop
     fpsWindowMs: 1000,          // Kitni der ka FPS average measure ho
     dropsBeforeLow: 3           // Kitni baar low FPS aane pe downgrade ho
+  },
+
+  // === PART 2: SECTION REVEALS & PARALLAX ===
+  part2: {
+    revealDelayMs: 130,         // Staggered line reveal gap (ms)
+    originParallax: 18,         // Section 02 cutout parallax depth (px)
+    archiveParallax: 20,        // Section 04 masked figure parallax depth (px)
+    sphereParallax: 16          // Section 05 ORBIT sphere parallax depth (px)
+  },
+
+  // === PART 2: SECTION 03 ECOSYSTEM CAROUSEL ===
+  ecosystem: {
+    dragPxPerDoor: 190,         // Kitne px drag pe agla door focus ho
+    rotateSpeedMs: 650,         // Snap transition speed (ms)
+    doors: [
+      {
+        id: "archive",
+        num: "01",
+        title: "THE AFTAB ARCHIVE",
+        urlLabel: "the-aftab-archive.vercel.app",
+        href: "https://the-aftab-archive.vercel.app",
+        img: "assets/door-arch.webp",
+        w: 800,
+        h: 1196,
+        isFrame: false
+      },
+      {
+        id: "orbit",
+        num: "02",
+        title: "ORBIT-AI",
+        urlLabel: "github.com/aftabkhanldh/orbit-ai-releases",
+        href: "https://github.com/aftabkhanldh/orbit-ai-releases",
+        img: "assets/door-orbit.webp",
+        w: 700,
+        h: 1024,
+        isFrame: false
+      },
+      {
+        id: "blog",
+        num: "03",
+        title: "AFTAB ART BLOG",
+        urlLabel: "aftab.art.blog",
+        href: "https://aftab.art.blog",
+        img: "assets/door-frame.webp",
+        w: 700,
+        h: 1024,
+        isFrame: true
+      }
+    ]
+  },
+
+  // === PART 2: SECTION 05 SPHERE ===
+  sphere: {
+    spinSec: 72,                // Sphere ka bahut slow rotation time (sec)
+    floatSec: 7.5               // Slow up-down float cycle (sec)
   },
 
   // === HONEST TELEMETRY ===
@@ -104,6 +159,9 @@ const CONFIG = {
   root.style.setProperty("--shaft-breath-sec", `${CONFIG.fog.shaftBreathSec}s`);
   root.style.setProperty("--floor-shimmer-sec", `${CONFIG.fog.floorShimmerSec}s`);
   root.style.setProperty("--logo-sheen-sec", `${CONFIG.shimmer.logoIntervalMs / 1000}s`);
+  root.style.setProperty("--reveal-delay-ms", `${CONFIG.part2.revealDelayMs}ms`);
+  root.style.setProperty("--sphere-spin-sec", `${CONFIG.sphere.spinSec}s`);
+  root.style.setProperty("--sphere-float-sec", `${CONFIG.sphere.floatSec}s`);
   root.style.setProperty(
     "--unlock-ms",
     `${prefersReduced() ? CONFIG.seal.reducedUnlockMs : CONFIG.seal.unlockDurationMs}ms`
@@ -128,12 +186,21 @@ const CONFIG = {
   const batBackLayer = document.getElementById("batBackLayer");
   const batFrontLayer = document.getElementById("batFrontLayer");
   const dustCanvas = document.getElementById("dustCanvas");
+  const originBat = document.getElementById("originBat");
   const heroChars = Array.from(document.querySelectorAll("#heroName .ch"));
   const parallaxLayers = {
     bg: document.querySelector('[data-parallax="bg"]'),
     text: document.querySelector('[data-parallax="text"]'),
     person: document.querySelector('[data-parallax="person"]')
   };
+  const parallaxItems = {
+    origin: document.querySelector('[data-parallax-item="origin"]'),
+    archive: document.querySelector('[data-parallax-item="archive"]'),
+    sphere: document.querySelector('[data-parallax-item="sphere"]')
+  };
+  const sectionRatios = new Map();
+  let originBatFired = false;
+  const activeSections = new Set();
 
   // Runtime state
   let isTabHidden = document.hidden;
@@ -484,24 +551,46 @@ const CONFIG = {
   if ("IntersectionObserver" in window && sections.length > 0) {
     const io = new IntersectionObserver(
       (entries) => {
+        entries.forEach((entry) => {
+          const sec = entry.target;
+          const code = sec.getAttribute("data-section");
+          if (code === "00") return;
+
+          if (entry.isIntersecting) {
+            activeSections.add(code);
+            sectionRatios.set(code, entry.intersectionRatio);
+            sec.classList.add("is-in-view");
+            if (isUnlocked) {
+              sec.classList.add("is-visible");
+              if (code === "02" && !originBatFired && originBat && !prefersReduced()) {
+                originBatFired = true;
+                window.setTimeout(() => originBat.classList.add("is-flying-once"), 520);
+              }
+            }
+          } else {
+            activeSections.delete(code);
+            sectionRatios.delete(code);
+            sec.classList.remove("is-in-view");
+          }
+        });
+
         if (!isUnlocked && !isUnlocking) {
           setActiveRuler("00");
           return;
         }
+
         let best = null;
-        entries.forEach((entry) => {
-          const code = entry.target.getAttribute("data-section");
-          if (isUnlocked && code === "00") return;
-          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
-            best = entry;
+        let bestRatio = -1;
+        sectionRatios.forEach((ratio, code) => {
+          if (code === "00") return;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            best = code;
           }
         });
-        if (best) {
-          const code = best.target.getAttribute("data-section");
-          if (code) setActiveRuler(code);
-        }
+        if (best) setActiveRuler(best);
       },
-      { threshold: [0.25, 0.55, 0.8] }
+      { threshold: [0.18, 0.45, 0.7] }
     );
     sections.forEach((sec) => io.observe(sec));
   }
@@ -522,11 +611,10 @@ const CONFIG = {
     });
   }
 
-  // ===== SCROLL CUE (hidden unless page actually scrolls!) =====
+  // ===== SCROLL CUE (hidden only on gate; shown from hero onward) =====
   function updateScrollCue() {
     if (!hudScroll) return;
-    const isScrollable = isUnlocked && (document.documentElement.scrollHeight > window.innerHeight + 8);
-    hudScroll.hidden = !isScrollable;
+    hudScroll.hidden = !isUnlocked;
   }
 
   // ===== 3-LAYER PARALLAX (pointer + optional mobile gyro) =====
@@ -569,24 +657,43 @@ const CONFIG = {
     parallax.currX += (parallax.targetX - parallax.currX) * s;
     parallax.currY += (parallax.targetY - parallax.currY) * s;
 
-    const px = parallax.currX;
-    const py = parallax.currY;
+    const factor = isLowQuality ? 0.45 : 1;
+    const px = parallax.currX * factor;
+    const py = parallax.currY * factor;
 
     if (parallaxLayers.bg) {
       parallaxLayers.bg.style.transform =
         `translate3d(${(-px * CONFIG.parallax.bgStrength).toFixed(2)}px, ${(-py * CONFIG.parallax.bgStrength * 0.7).toFixed(2)}px, 0)`;
     }
-    if (parallaxLayers.text) {
-      parallaxLayers.text.style.transform =
-        `translate3d(${(px * CONFIG.parallax.textStrength).toFixed(2)}px, ${(py * CONFIG.parallax.textStrength * 0.6).toFixed(2)}px, 0)`;
-    }
-    if (parallaxLayers.person) {
-      parallaxLayers.person.style.transform =
-        `translate3d(${(px * CONFIG.parallax.personStrength).toFixed(2)}px, ${(py * CONFIG.parallax.personStrength * 0.35).toFixed(2)}px, 0)`;
+    if (isUnlocked && activeSections.has("01")) {
+      if (parallaxLayers.text) {
+        parallaxLayers.text.style.transform =
+          `translate3d(${(px * CONFIG.parallax.textStrength).toFixed(2)}px, ${(py * CONFIG.parallax.textStrength * 0.6).toFixed(2)}px, 0)`;
+      }
+      if (parallaxLayers.person) {
+        parallaxLayers.person.style.transform =
+          `translate3d(${(px * CONFIG.parallax.personStrength).toFixed(2)}px, ${(py * CONFIG.parallax.personStrength * 0.35).toFixed(2)}px, 0)`;
+      }
     }
     if (sealStage && !isUnlocked && !isUnlocking) {
       sealStage.style.transform =
         `translate3d(${(px * 9).toFixed(2)}px, ${(py * 7).toFixed(2)}px, 0)`;
+    }
+
+    // Part 2 cutout parallax only when section is on-screen (cached refs, zero DOM query per frame)
+    if (isUnlocked) {
+      if (activeSections.has("02") && parallaxItems.origin) {
+        parallaxItems.origin.style.transform =
+          `translate3d(${(px * CONFIG.part2.originParallax).toFixed(2)}px, ${(py * CONFIG.part2.originParallax * 0.5).toFixed(2)}px, 0)`;
+      }
+      if (activeSections.has("04") && parallaxItems.archive) {
+        parallaxItems.archive.style.transform =
+          `translate3d(${(px * CONFIG.part2.archiveParallax).toFixed(2)}px, ${(py * CONFIG.part2.archiveParallax * 0.45).toFixed(2)}px, 0)`;
+      }
+      if (activeSections.has("05") && parallaxItems.sphere) {
+        parallaxItems.sphere.style.transform =
+          `translate3d(${(px * CONFIG.part2.sphereParallax).toFixed(2)}px, ${(py * CONFIG.part2.sphereParallax * 0.5).toFixed(2)}px, 0)`;
+      }
     }
   }
 

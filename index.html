@@ -25,7 +25,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Bebas+Neue&family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -63,11 +63,11 @@
   <!-- ===== HUD FRAME (persistent chrome) ===== -->
   <header class="hud-top">
     <a href="#hero" class="hud-logo-link" id="hudLogoLink" aria-label="Aftab Khan Home">
-      <span class="hud-logo-crop">
+      <span class="hud-logo-wrap">
         <img
           src="assets/logo-bat.webp"
           width="900"
-          height="900"
+          height="482"
           alt="AK bronze bat emblem"
           class="hud-logo-img"
           decoding="async"
@@ -94,10 +94,22 @@
       <span class="ruler-num">01</span>
       <span class="ruler-mark" aria-hidden="true"></span>
     </a>
-    <span class="ruler-tick is-dim" data-ruler="02" aria-hidden="true"><span class="ruler-num">02</span><span class="ruler-mark"></span></span>
-    <span class="ruler-tick is-dim" data-ruler="03" aria-hidden="true"><span class="ruler-num">03</span><span class="ruler-mark"></span></span>
-    <span class="ruler-tick is-dim" data-ruler="04" aria-hidden="true"><span class="ruler-num">04</span><span class="ruler-mark"></span></span>
-    <span class="ruler-tick is-dim" data-ruler="05" aria-hidden="true"><span class="ruler-num">05</span><span class="ruler-mark"></span></span>
+    <a href="#origin" class="ruler-tick" data-ruler="02" aria-label="Section 02: Origin">
+      <span class="ruler-num">02</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#ecosystem" class="ruler-tick" data-ruler="03" aria-label="Section 03: Deployed Ecosystem">
+      <span class="ruler-num">03</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#archive" class="ruler-tick" data-ruler="04" aria-label="Section 04: The Aftab Archive">
+      <span class="ruler-num">04</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#orbit" class="ruler-tick" data-ruler="05" aria-label="Section 05: ORBIT-AI">
+      <span class="ruler-num">05</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
     <span class="ruler-tick is-dim" data-ruler="06" aria-hidden="true"><span class="ruler-num">06</span><span class="ruler-mark"></span></span>
     <span class="ruler-tick is-dim" data-ruler="07" aria-hidden="true"><span class="ruler-num">07</span><span class="ruler-mark"></span></span>
     <span class="ruler-tick is-dim" data-ruler="08" aria-hidden="true"><span class="ruler-num">08</span><span class="ruler-mark"></span></span>
@@ -194,7 +206,7 @@
           <img
             src="assets/ak-hero.webp"
             width="1000"
-            height="1266"
+            height="2114"
             alt="Aftab Khan standing in a black coat"
             class="hero-person-img"
             decoding="async"
@@ -216,6 +228,50 @@
         <p class="meta-primary">SYSTEMS ARCHITECT • FULL-STACK • DATA ANALYST</p>
         <p class="meta-secondary">MY LIFE — MY RULE</p>
       </div>
+    </section>
+
+    <!-- ===== SECTION 02: ORIGIN ===== -->
+    <section class="corridor-section origin-section" id="origin" data-section="02" aria-labelledby="originHeading">
+      <div class="origin-layout">
+        <div class="origin-figure-wrap" data-parallax-item="origin">
+          <img
+            src="assets/ak-origin.webp"
+            width="535"
+            height="1081"
+            alt="Aftab Khan portrait in a black coat"
+            class="origin-figure-img reveal-rise"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
+
+        <div class="origin-content">
+          <h2 class="section-heading metal-heading reveal-item" id="originHeading" data-text="02 / ORIGIN">02 / ORIGIN</h2>
+
+          <div class="origin-lines">
+            <p class="origin-line reveal-item" style="--reveal-i: 1;">BUILT FROM 2GB RAM ANDROID. ENGINEERED CLOUD-FIRST.</p>
+            <p class="origin-line reveal-item" style="--reveal-i: 2;">NORTH INDIAN ROOTS → SYSTEMS ARCHITECTURE.</p>
+            <p class="origin-line reveal-item" style="--reveal-i: 3;">FULL-STACK BUILDER • DATA ANALYST • DARK PHILOSOPHER.</p>
+          </div>
+
+          <div class="origin-urdu-wrap reveal-item" style="--reveal-i: 4;">
+            <p class="origin-urdu bronze-urdu" lang="ur" dir="rtl">آفتاب</p>
+            <span class="origin-bat" id="originBat" aria-hidden="true">
+              <svg class="bat-svg" viewBox="0 0 120 56" aria-hidden="true">
+                <g class="bat-wing bat-wing-l">
+                  <path d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z"/>
+                </g>
+                <g class="bat-wing bat-wing-r">
+                  <path d="M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z"/>
+                </g>
+                <path class="bat-body" d="M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-floor-fade" aria-hidden="true"></div>
     </section>
   </main>
 

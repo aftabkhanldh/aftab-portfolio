@@ -16,6 +16,7 @@
 
   /* Typography + fallbacks */
   --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  --font-serif: 'Cinzel', Georgia, 'Times New Roman', serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-urdu: 'Aref Ruqaa', 'Noto Naskh Arabic', 'Geeza Pro', serif;
 
@@ -405,32 +406,23 @@ body.quality-low .floor-shimmer {
   transform: translate3d(0, -1px, 0);
 }
 
-.hud-logo-crop {
+.hud-logo-wrap {
   display: block;
   position: relative;
-  width: clamp(58px, 6.4vw, 90px);
-  aspect-ratio: 824 / 448;
-  overflow: hidden;
+  width: clamp(64px, 6.8vw, 96px);
+  aspect-ratio: 900 / 482;
 }
 
 .hud-logo-img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 109.22%; /* 900 / 824 */
-  max-width: none;
-  height: auto;
-  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* Masked bronze sheen sweep strictly over the logo strokes (transform-only) */
 .hud-logo-sheen {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 109.22%;
-  aspect-ratio: 1 / 1;
-  transform: translate(-50%, -50%);
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   -webkit-mask: url('assets/logo-bat.webp') center / 100% 100% no-repeat;
@@ -440,8 +432,8 @@ body.quality-low .floor-shimmer {
 .hud-logo-sheen::before {
   content: '';
   position: absolute;
-  top: 22%;
-  bottom: 22%;
+  top: 0;
+  bottom: 0;
   left: 0;
   width: 36%;
   background: linear-gradient(
@@ -451,7 +443,6 @@ body.quality-low .floor-shimmer {
     transparent 100%
   );
   transform: translate3d(-160%, 0, 0) skewX(-18deg);
-  will-change: transform;
   animation: logoBronzeSheen var(--logo-sheen-sec) ease-in-out infinite;
 }
 
@@ -580,9 +571,15 @@ body.quality-low .floor-shimmer {
 }
 
 /* Shared bottom-left meta typography */
-.gate-meta,
-.hero-meta {
+.gate-meta {
   position: fixed;
+  left: max(var(--pad-x), var(--safe-l));
+  bottom: calc(var(--pad-y) + var(--safe-b));
+  pointer-events: none;
+}
+
+.hero-meta {
+  position: absolute;
   left: max(var(--pad-x), var(--safe-l));
   bottom: calc(var(--pad-y) + var(--safe-b));
   pointer-events: none;
@@ -820,7 +817,6 @@ body.quality-low .floor-shimmer {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.72));
 }
 
 @keyframes sealBreathe {
@@ -1045,14 +1041,12 @@ body.quality-low .floor-shimmer {
 
 .hero-person-frame {
   position: relative;
-  height: min(88svh, 88dvh, 900px);
+  height: min(90svh, 90dvh, 920px);
   width: auto;
-  aspect-ratio: 1000 / 1266;
-  max-width: 112vw;
-  /* Optical centering: raw canvas opaque body center is ~52.7% X */
-  transform: translate3d(-2.7%, 42px, 0) scale(0.985);
+  aspect-ratio: 1000 / 2114;
+  max-width: 94vw;
+  transform: translate3d(0, 42px, 0) scale(0.985);
   opacity: 0;
-  will-change: transform, opacity;
   transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s ease;
 }
 
@@ -1061,8 +1055,6 @@ body.quality-low .floor-shimmer {
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
-  /* Cleanly crops faint corner mark at x=913..969 without editing asset or face/coat */
-  clip-path: inset(0 14% 0 18%);
 }
 
 /* Full-width floor contact fade so coat hem blends into wet stone with zero side seams */
@@ -1077,9 +1069,9 @@ body.quality-low .floor-shimmer {
   pointer-events: none;
 }
 
-/* Urdu bronze signature lower right */
+/* Urdu bronze signature lower right (scoped inside #hero so it scrolls away cleanly) */
 .hero-urdu {
-  position: fixed;
+  position: absolute;
   right: max(clamp(44px, 6.2vw, 96px), calc(var(--safe-r) + 38px));
   bottom: calc(clamp(42px, 9.5vh, 106px) + var(--safe-b));
   z-index: var(--z-hero-meta);
@@ -1092,11 +1084,9 @@ body.quality-low .floor-shimmer {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.8));
   pointer-events: none;
   opacity: 0;
   transform: translate3d(0, 22px, 0);
-  will-change: transform, opacity;
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.38s, opacity 0.8s ease 0.38s;
 }
 
@@ -1115,7 +1105,7 @@ body.state-unlocked .ch {
 
 body.state-unlocked .hero-person-frame {
   opacity: 1;
-  transform: translate3d(-2.7%, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 body.state-unlocked .hero-urdu,
@@ -1162,8 +1152,8 @@ body.state-unlocked .hero-meta {
     padding-top: 4px;
   }
 
-  .hud-logo-crop {
-    width: 54px;
+  .hud-logo-wrap {
+    width: 58px;
   }
 
   .hud-ruler {
@@ -1218,13 +1208,13 @@ body.state-unlocked .hero-meta {
   }
 
   .hero-person-frame {
-    height: min(74svh, 74dvh, 640px);
-    max-width: 126vw;
-    transform: translate3d(-2.7%, 34px, 0) scale(0.985);
+    height: min(76svh, 76dvh, 660px);
+    max-width: 96vw;
+    transform: translate3d(0, 34px, 0) scale(0.985);
   }
 
   body.state-unlocked .hero-person-frame {
-    transform: translate3d(-2.7%, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
   .hero-urdu {
@@ -1266,7 +1256,7 @@ body.state-unlocked .hero-meta {
   }
 
   .hero-person-frame {
-    height: min(72svh, 72dvh, 590px);
+    height: min(74svh, 74dvh, 610px);
   }
 
   .hero-urdu {
@@ -1276,8 +1266,263 @@ body.state-unlocked .hero-meta {
   }
 }
 
+/* ==========================================================================
+   PART 2 — SHARED CORRIDOR SECTIONS & UTILITIES
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+.corridor-section {
+  position: relative;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(86px, 11vh, 128px) max(clamp(46px, 6vw, 96px), calc(var(--safe-r) + 34px)) clamp(68px, 10vh, 104px) max(var(--pad-x), var(--safe-l));
+  overflow-x: clip;
+  overflow-y: visible;
+  z-index: 12;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100svh;
+}
+
+.section-floor-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18%;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 8, 12, 0.56) 65%, rgba(5, 8, 12, 0.88) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Reusable etched silver + bronze display heading */
+.metal-heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #f2f6f9 0%, #cbd5dd 32%, #85919b 58%, #cfd8df 84%, #7e8a94 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: clamp(0.6px, 0.06vw, 1.4px) rgba(176, 141, 87, 0.5);
+  position: relative;
+}
+
+/* Reusable bronze Urdu calligraphy */
+.bronze-urdu {
+  font-family: var(--font-urdu);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--bronze);
+  background: linear-gradient(180deg, #e0c18b 0%, #b08d57 52%, #7a5f38 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Staggered reveal primitives (transform + opacity ONLY) */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: transform 0.78s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+  transition-delay: calc(var(--reveal-i, 0) * var(--reveal-delay-ms, 130ms));
+}
+
+.reveal-rise {
+  opacity: 0;
+  transform: translate3d(0, 52px, 0) scale(0.985);
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
+}
+
+.corridor-section.is-visible .reveal-item,
+.corridor-section.is-visible .reveal-rise {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Architectural bronze CTA button */
+.arch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 24px;
+  border: 1px solid rgba(176, 141, 87, 0.65);
+  background: rgba(11, 18, 24, 0.78);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 0.92vw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.arch-btn:hover {
+  border-color: var(--bronze-light);
+  background: rgba(176, 141, 87, 0.16);
+  color: var(--bronze-light);
+  transform: translate3d(0, -2px, 0);
+}
+
+/* ===== SECTION 02: ORIGIN ===== */
+.origin-section {
+  background: linear-gradient(180deg, rgba(5, 8, 12, 0.24) 0%, rgba(5, 8, 12, 0.48) 55%, rgba(5, 8, 12, 0.36) 100%);
+}
+
+.origin-layout {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 76px);
+}
+
+.origin-figure-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  max-height: 82svh;
+}
+
+.origin-figure-img {
+  width: auto;
+  height: min(76svh, 76dvh, 720px);
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.origin-content {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.8vh, 28px);
+}
+
+.section-heading {
+  font-size: clamp(3.1rem, 7.6vw, 6.4rem);
+}
+
+.origin-lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.origin-line {
+  font-family: var(--font-mono);
+  font-size: clamp(0.76rem, 1.25vw, 0.98rem);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  color: rgba(230, 236, 240, 0.9);
+  padding: clamp(12px, 2vh, 18px) 0;
+  border-top: 1px solid rgba(176, 141, 87, 0.48);
+  text-transform: uppercase;
+}
+
+.origin-line:last-child {
+  border-bottom: 1px solid rgba(176, 141, 87, 0.48);
+}
+
+.origin-urdu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.origin-urdu {
+  font-size: clamp(3rem, 6.5vw, 5.2rem);
+}
+
+.origin-bat {
+  position: absolute;
+  left: -34px;
+  top: 20%;
+  width: 38px;
+  height: 18px;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
+}
+
+.origin-bat.is-flying-once {
+  animation: originBatCross 1.65s cubic-bezier(0.32, 0.1, 0.44, 1) forwards;
+}
+
+.origin-bat.is-flying-once .bat-wing-l {
+  animation: flapLeft 180ms ease-in-out infinite alternate;
+}
+
+.origin-bat.is-flying-once .bat-wing-r {
+  animation: flapRight 180ms ease-in-out infinite alternate;
+}
+
+@keyframes originBatCross {
+  0% { opacity: 0; transform: translate3d(-26px, 20px, 0) scale(0.72); }
+  18% { opacity: 0.92; }
+  55% { opacity: 0.95; transform: translate3d(110px, -18px, 0) scale(1.02); }
+  88% { opacity: 0.72; }
+  100% { opacity: 0; transform: translate3d(240px, -42px, 0) scale(0.66); }
+}
+
+@media (max-width: 768px) {
+  .corridor-section {
+    padding: 78px 34px 64px 16px;
+  }
+
+  .origin-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    text-align: left;
+  }
+
+  .origin-figure-wrap {
+    order: 2;
+    margin-top: 4px;
+  }
+
+  .origin-figure-img {
+    height: min(50svh, 50dvh, 410px);
+  }
+
+  .origin-content {
+    order: 1;
+    gap: 14px;
+  }
+
+  .section-heading {
+    font-size: clamp(2.8rem, 13vw, 4.2rem);
+  }
+
+  .origin-line {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    padding: 10px 0;
+  }
+
+  .origin-urdu {
+    font-size: clamp(2.6rem, 12vw, 3.8rem);
+  }
+}
+
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .scene-shaft,
   .fog-layer,
   .floor-shimmer,
@@ -1289,12 +1534,14 @@ body.state-unlocked .hero-meta {
   .hud-scroll,
   .bat-entity.is-flying .bat-wing-l,
   .bat-entity.is-flying .bat-wing-r,
+  .origin-bat.is-flying-once,
   .ch.is-glint::after {
     animation: none !important;
   }
 
   .dust-canvas,
-  .bat-layer {
+  .bat-layer,
+  .origin-bat {
     display: none !important;
   }
 
@@ -1309,18 +1556,19 @@ body.state-unlocked .hero-meta {
   .ch,
   .hero-person-frame,
   .hero-urdu,
-  .hero-meta {
+  .hero-meta,
+  .reveal-item,
+  .reveal-rise {
     transition-duration: 0.28s !important;
     transition-delay: 0s !important;
   }
 
   .ch,
   .hero-urdu,
-  .hero-meta {
+  .hero-meta,
+  .hero-person-frame,
+  .reveal-item,
+  .reveal-rise {
     transform: none !important;
-  }
-
-  .hero-person-frame {
-    transform: translate3d(-2.7%, 0, 0) !important;
   }
 }
