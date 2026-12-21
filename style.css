@@ -1517,6 +1517,308 @@ html {
   }
 }
 
+/* ===== SECTION 03: DEPLOYED ECOSYSTEM (3D CSS Door Carousel) ===== */
+.ecosystem-section {
+  background: linear-gradient(180deg, rgba(5, 8, 12, 0.36) 0%, rgba(5, 8, 12, 0.28) 55%, rgba(5, 8, 12, 0.42) 100%);
+}
+
+.ecosystem-inner {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 3vh, 32px);
+}
+
+.ecosystem-header {
+  width: 100%;
+  text-align: center;
+}
+
+.ecosystem-heading {
+  font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+}
+
+.door-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 56svh, 520px);
+  perspective: 1200px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline-offset: 8px;
+}
+
+.door-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.door-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.door-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(188px, 24vw, 310px);
+  aspect-ratio: 700 / 1024;
+  transform-origin: center center;
+  transition: transform var(--door-speed-ms, 650ms) cubic-bezier(0.22, 1, 0.36, 1), opacity var(--door-speed-ms, 650ms) ease;
+  opacity: 0.68;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.door-card.is-archive {
+  width: clamp(206px, 26.5vw, 344px);
+  aspect-ratio: 800 / 1196;
+}
+
+.door-stage.is-dragging .door-card {
+  transition: none;
+}
+
+.door-card.is-focused {
+  opacity: 1;
+}
+
+.door-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  -webkit-user-drag: none;
+}
+
+.door-link:focus-visible {
+  outline: 2px solid var(--bronze);
+  outline-offset: 6px;
+}
+
+/* Soft antique bronze inner chamber glow (behind transparent cutout, opacity-only) */
+.door-glow {
+  position: absolute;
+  inset: 6% 12% 4% 12%;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 68% 72% at 50% 50%,
+    rgba(176, 141, 87, 0.34) 0%,
+    rgba(122, 95, 56, 0.16) 48%,
+    rgba(11, 18, 24, 0.72) 82%,
+    transparent 100%
+  );
+  opacity: 0.22;
+  transition: opacity 0.55s ease;
+  pointer-events: none;
+}
+
+.door-card.is-focused .door-glow {
+  opacity: 0.92;
+}
+
+.door-img-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.ecosystem-section.is-in-view .door-card.is-focused .door-img-wrap {
+  animation: doorBreathe 6.5s ease-in-out infinite;
+}
+
+@keyframes doorBreathe {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+.door-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* Live bronze Urdu text rendered inside the empty door-frame.webp opening */
+.door-urdu-live {
+  position: absolute;
+  inset: 16% 16% 12% 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-size: clamp(3rem, 5.4vw, 5.2rem);
+  pointer-events: none;
+}
+
+.door-caption {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translate3d(-50%, 8px, 0);
+  width: max-content;
+  max-width: 90vw;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.door-card.is-focused .door-caption {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.door-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  color: var(--bronze);
+}
+
+.door-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  line-height: 1.05;
+}
+
+.door-url {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 0.8vw, 0.68rem);
+  letter-spacing: 0.1em;
+  color: var(--moon);
+  margin-top: 2px;
+}
+
+.ecosystem-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(46px, 7vh, 70px);
+}
+
+.orbit-hint {
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.86vw, 0.72rem);
+  letter-spacing: 0.2em;
+  color: rgba(230, 236, 240, 0.86);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.orbit-slider {
+  position: relative;
+  width: min(260px, 72vw);
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orbit-slider-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(159, 180, 196, 0.36) 0 1px,
+    transparent 1px 12px
+  );
+  transform: translateY(-50%);
+}
+
+.orbit-slider-line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  height: 1px;
+  background: rgba(122, 95, 56, 0.45);
+}
+
+.orbit-slider-thumb {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 24px;
+  height: 3px;
+  background: var(--bronze);
+  transform: translate3d(0, -50%, 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.orbit-dot {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -10px;
+}
+
+.orbit-dot::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(159, 180, 196, 0.55);
+  background: var(--obsidian);
+  transform: rotate(45deg);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.orbit-dot.is-active::before {
+  border-color: var(--bronze);
+  background: var(--bronze);
+}
+
+@media (max-width: 768px) {
+  .ecosystem-heading {
+    font-size: clamp(2.1rem, 10vw, 3rem);
+  }
+
+  .door-stage {
+    height: clamp(276px, 47svh, 390px);
+    perspective: 920px;
+  }
+
+  .door-card {
+    width: clamp(148px, 43vw, 196px);
+  }
+
+  .door-card.is-archive {
+    width: clamp(162px, 47vw, 212px);
+  }
+
+  .door-urdu-live {
+    font-size: clamp(2.4rem, 10.5vw, 3.4rem);
+  }
+
+  .ecosystem-controls {
+    margin-top: 62px;
+  }
+}
+
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -273,6 +273,41 @@
 
       <div class="section-floor-fade" aria-hidden="true"></div>
     </section>
+
+    <!-- ===== SECTION 03: DEPLOYED ECOSYSTEM ===== -->
+    <section class="corridor-section ecosystem-section" id="ecosystem" data-section="03" aria-labelledby="ecosystemHeading">
+      <div class="ecosystem-inner">
+        <div class="ecosystem-header reveal-item">
+          <h2 class="section-heading metal-heading ecosystem-heading" id="ecosystemHeading">03 / DEPLOYED ECOSYSTEM</h2>
+        </div>
+
+        <div
+          class="door-stage reveal-rise"
+          id="doorStage"
+          tabindex="0"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Deployed ecosystem doors. Use left and right arrow keys or drag horizontally to orbit."
+        >
+          <div class="door-track" id="doorTrack">
+            <!-- Populated cleanly from CONFIG.ecosystem.doors in script.js -->
+          </div>
+        </div>
+
+        <div class="ecosystem-controls reveal-item" style="--reveal-i: 2;">
+          <p class="orbit-hint" id="orbitHint" aria-live="polite">[ 01 / 03 - DRAG TO ORBIT ]</p>
+          <div class="orbit-slider" id="orbitSlider" role="tablist" aria-label="Select ecosystem door">
+            <span class="orbit-slider-line" aria-hidden="true"></span>
+            <span class="orbit-slider-thumb" id="orbitThumb" aria-hidden="true"></span>
+            <button type="button" class="orbit-dot is-active" data-door-idx="0" role="tab" aria-selected="true" aria-label="01 The Aftab Archive"></button>
+            <button type="button" class="orbit-dot" data-door-idx="1" role="tab" aria-selected="false" aria-label="02 ORBIT-AI"></button>
+            <button type="button" class="orbit-dot" data-door-idx="2" role="tab" aria-selected="false" aria-label="03 Aftab Art Blog"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
   </main>
 
   <noscript>
