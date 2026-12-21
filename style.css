@@ -1942,10 +1942,6 @@ html {
   transition: opacity 0.6s ease;
 }
 
-.book-bat-orbit-track {
-  transform: scaleY(0.56);
-}
-
 .archive-section.is-in-view .book-bat-orbit {
   opacity: 0.92;
   animation: bookOrbit var(--orbit-sec, 8s) linear infinite;
@@ -2016,6 +2012,137 @@ body.quality-low .bbo-3 {
   .bbo-3 { --orbit-r: 36px; }
 }
 
+/* ===== SECTION 05: ORBIT-AI ===== */
+.orbit-section {
+  background: linear-gradient(180deg, rgba(5, 8, 12, 0.42) 0%, rgba(5, 8, 12, 0.3) 50%, rgba(5, 8, 12, 0.72) 100%);
+}
+
+.orbit-layout {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+}
+
+.orbit-content {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 20px);
+}
+
+.orbit-eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 0.92vw, 0.8rem);
+  letter-spacing: 0.22em;
+  color: var(--bronze);
+}
+
+.orbit-heading {
+  font-size: clamp(3.6rem, 8.8vw, 7.6rem);
+  line-height: 0.88;
+}
+
+.orbit-sub {
+  font-family: var(--font-mono);
+  font-size: clamp(0.76rem, 1.18vw, 0.98rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+}
+
+.orbit-built {
+  font-family: var(--font-mono);
+  font-size: clamp(0.64rem, 0.92vw, 0.78rem);
+  letter-spacing: 0.16em;
+  color: var(--moon);
+  padding: 12px 0;
+  border-top: 1px solid rgba(176, 141, 87, 0.4);
+  border-bottom: 1px solid rgba(176, 141, 87, 0.4);
+  max-width: 48ch;
+}
+
+.orbit-visual-col {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.orbit-sphere-stage {
+  position: relative;
+  width: clamp(248px, 38vw, 480px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.orbit-sphere-float {
+  width: 100%;
+  aspect-ratio: 885 / 756;
+  position: relative;
+  z-index: 2;
+}
+
+.orbit-section.is-in-view .orbit-sphere-float {
+  animation: sphereFloat var(--sphere-float-sec, 7.5s) ease-in-out infinite;
+}
+
+.orbit-sphere-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.orbit-section.is-in-view .orbit-sphere-img {
+  animation: sphereSpin var(--sphere-spin-sec, 72s) linear infinite;
+}
+
+.orbit-sphere-shadow {
+  width: 68%;
+  height: 26px;
+  margin-top: clamp(10px, 2vh, 22px);
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, 0.76) 0%, rgba(5, 8, 12, 0.28) 56%, transparent 78%);
+  opacity: 0.85;
+  transform: scaleX(1);
+}
+
+.orbit-section.is-in-view .orbit-sphere-shadow {
+  animation: sphereShadowPulse var(--sphere-float-sec, 7.5s) ease-in-out infinite;
+}
+
+@keyframes sphereFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -14px, 0); }
+}
+
+@keyframes sphereSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sphereShadowPulse {
+  0%, 100% { opacity: 0.86; transform: scaleX(1); }
+  50% { opacity: 0.48; transform: scaleX(0.84); }
+}
+
+@media (max-width: 768px) {
+  .orbit-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .orbit-heading {
+    font-size: clamp(3.3rem, 15vw, 5.2rem);
+  }
+
+  .orbit-sphere-stage {
+    width: clamp(220px, 72vw, 320px);
+  }
+}
+
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2034,13 +2161,22 @@ body.quality-low .bbo-3 {
   .bat-entity.is-flying .bat-wing-l,
   .bat-entity.is-flying .bat-wing-r,
   .origin-bat.is-flying-once,
+  .ecosystem-section.is-in-view .door-card.is-focused .door-img-wrap,
+  .archive-section.is-in-view .book-bat-orbit,
+  .archive-section.is-in-view .book-bat-sprite,
+  .archive-section.is-in-view .book-bat-sprite .bat-wing-l,
+  .archive-section.is-in-view .book-bat-sprite .bat-wing-r,
+  .orbit-section.is-in-view .orbit-sphere-float,
+  .orbit-section.is-in-view .orbit-sphere-img,
+  .orbit-section.is-in-view .orbit-sphere-shadow,
   .ch.is-glint::after {
     animation: none !important;
   }
 
   .dust-canvas,
   .bat-layer,
-  .origin-bat {
+  .origin-bat,
+  .book-bats {
     display: none !important;
   }
 

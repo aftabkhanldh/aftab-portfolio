@@ -1311,6 +1311,10 @@ const CONFIG = {
   const archiveDoor = CONFIG.ecosystem.doors.find((d) => d.id === "archive");
   if (archiveLink && archiveDoor) archiveLink.href = archiveDoor.href;
 
+  const orbitLink = document.getElementById("orbitLink");
+  const orbitDoor = CONFIG.ecosystem.doors.find((d) => d.id === "orbit");
+  if (orbitLink && orbitDoor) orbitLink.href = orbitDoor.href;
+
   // ===== BOOT =====
   buildBronzeDialRings();
   buildDoors();
