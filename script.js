@@ -1306,6 +1306,11 @@ const CONFIG = {
     });
   });
 
+  // Sync standalone section CTAs from CONFIG
+  const archiveLink = document.getElementById("archiveLink");
+  const archiveDoor = CONFIG.ecosystem.doors.find((d) => d.id === "archive");
+  if (archiveLink && archiveDoor) archiveLink.href = archiveDoor.href;
+
   // ===== BOOT =====
   buildBronzeDialRings();
   buildDoors();

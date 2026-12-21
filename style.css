@@ -1819,6 +1819,203 @@ html {
   }
 }
 
+/* ===== SECTION 04: THE AFTAB ARCHIVE ===== */
+.archive-section {
+  background: linear-gradient(180deg, rgba(5, 8, 12, 0.42) 0%, rgba(5, 8, 12, 0.28) 55%, rgba(5, 8, 12, 0.42) 100%);
+}
+
+.archive-layout {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 68px);
+}
+
+.archive-content {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.2vh, 22px);
+}
+
+.archive-url {
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 0.95vw, 0.82rem);
+  letter-spacing: 0.16em;
+  color: var(--bronze);
+}
+
+.archive-heading {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 5.8vw, 5.2rem);
+  line-height: 0.98;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #f3f7fa 0%, #cbd5dd 34%, #828e98 62%, #d2dce3 88%, #7d8892 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: clamp(0.5px, 0.05vw, 1.1px) rgba(176, 141, 87, 0.52);
+}
+
+.archive-tagline {
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 1.05vw, 0.86rem);
+  letter-spacing: 0.14em;
+  line-height: 1.65;
+  color: rgba(230, 236, 240, 0.88);
+  max-width: 52ch;
+}
+
+.archive-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(176, 141, 87, 0.36);
+  border-bottom: 1px solid rgba(176, 141, 87, 0.36);
+}
+
+.archive-tags li {
+  position: relative;
+  padding-left: 16px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.84vw, 0.72rem);
+  letter-spacing: 0.14em;
+  color: var(--moon);
+}
+
+.archive-tags li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--bronze);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.archive-figure-col {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.archive-figure-box {
+  position: relative;
+  width: auto;
+  height: min(74svh, 74dvh, 660px);
+  aspect-ratio: 1000 / 1320;
+  max-width: 100%;
+}
+
+.archive-figure-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+/* Tiny black bats circling the open book on the pedestal (left ~17%, top ~44%) */
+.book-bats {
+  position: absolute;
+  left: 17%;
+  top: 42%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.book-bat-orbit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.book-bat-orbit-track {
+  transform: scaleY(0.56);
+}
+
+.archive-section.is-in-view .book-bat-orbit {
+  opacity: 0.92;
+  animation: bookOrbit var(--orbit-sec, 8s) linear infinite;
+}
+
+.bbo-1 { --orbit-sec: 7.4s; --orbit-r: 44px; }
+.bbo-2 { --orbit-sec: 9.8s; --orbit-r: 62px; animation-delay: -3.2s; }
+.bbo-3 { --orbit-sec: 11.4s; --orbit-r: 52px; animation-delay: -6.1s; }
+
+.book-bat-sprite {
+  position: absolute;
+  left: var(--orbit-r, 48px);
+  top: -6px;
+  width: 24px;
+  height: 12px;
+}
+
+.bbo-2 .book-bat-sprite { width: 19px; height: 9px; }
+.bbo-3 .book-bat-sprite { width: 16px; height: 8px; }
+
+.archive-section.is-in-view .book-bat-sprite {
+  animation: bookOrbitCounter var(--orbit-sec, 8s) linear infinite;
+}
+
+.archive-section.is-in-view .bbo-2 .book-bat-sprite { animation-delay: -3.2s; }
+.archive-section.is-in-view .bbo-3 .book-bat-sprite { animation-delay: -6.1s; }
+
+.archive-section.is-in-view .book-bat-sprite .bat-wing-l {
+  animation: flapLeft 210ms ease-in-out infinite alternate;
+}
+
+.archive-section.is-in-view .book-bat-sprite .bat-wing-r {
+  animation: flapRight 210ms ease-in-out infinite alternate;
+}
+
+@keyframes bookOrbit {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes bookOrbitCounter {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+body.quality-low .bbo-2,
+body.quality-low .bbo-3 {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .archive-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .archive-heading {
+    font-size: clamp(2.2rem, 11vw, 3.4rem);
+  }
+
+  .archive-figure-box {
+    height: min(50svh, 50dvh, 410px);
+    width: auto;
+  }
+
+  .bbo-1 { --orbit-r: 30px; }
+  .bbo-2 { --orbit-r: 42px; }
+  .bbo-3 { --orbit-r: 36px; }
+}
+
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
   html {
