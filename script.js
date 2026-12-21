@@ -1,234 +1,58 @@
-// ===== SCROLL PROGRESS BAR =====
-const scrollProgress = document.getElementById("scrollProgress");
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-window.addEventListener("scroll", () => {
-  const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-  const progress = (window.scrollY / totalHeight) * 100;
-  if (scrollProgress) scrollProgress.style.width = progress + "%";
-}, { passive: true });
+/* ZIPPER INTRO */
+const zip=$('#zip'),pull=$('#zpull');
+['l','r'].forEach(c=>{const d=document.createElement('div');d.className='zp '+c;d.innerHTML='<b>AK</b>';zip.prepend(d)});
+let y=0,drag=false,opened=false;
+const H=()=>innerHeight,setY=v=>{y=v;zip.style.setProperty('--y',v+'px');zip.style.setProperty('--gap',(v/H())*(innerWidth/2)*1.2+'px')};
+function open(){if(opened)return;opened=true;setY(H());zip.classList.add('done');document.body.classList.remove('lock');setTimeout(()=>zip.remove(),1100);start()}
+pull.addEventListener('pointerdown',e=>{drag=true;pull.setPointerCapture(e.pointerId)});
+pull.addEventListener('pointermove',e=>{if(drag)setY(Math.max(0,Math.min(H(),e.clientY-30)))});
+const rel=()=>{if(!drag)return;drag=false;if(y>H()*.8)return open();(function back(){if(drag||opened)return;setY(y*.82);if(y>1)requestAnimationFrame(back);else setY(0)})()};
+pull.addEventListener('pointerup',rel);pull.addEventListener('pointercancel',rel);
+pull.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();open()}});
+$('#zskip').onclick=open;
 
-// ===== CURSOR GLOW (Desktop Only) =====
-const cursorGlow = document.getElementById("cursorGlow");
+/* TEXT SCRAMBLE + ROLE TYPER */
+function scramble(el,txt){if(RM){el.textContent=txt;return}const ch='!<>-_\\/[]{}=+*^?#01';let f=0;const t=setInterval(()=>{el.textContent=[...txt].map((c,i)=>c===' '||i<f/2?c:ch[Math.random()*ch.length|0]).join('');if(++f>txt.length*2+6){el.textContent=txt;clearInterval(t)}},34)}
+const roles=['Penetration Tester','Malware Analyst','Cybersecurity Analyst','AI Prompt Engineer','Digital Polymath'];
+function start(){const h=$('#h1');scramble(h,h.dataset.t);let r=0,el=$('#role');setInterval(()=>{r=(r+1)%roles.length;scramble(el,roles[r])},2600)}
 
-if (cursorGlow && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  document.addEventListener("mousemove", (e) => {
-    cursorGlow.style.left = e.clientX + "px";
-    cursorGlow.style.top = e.clientY + "px";
-  });
-}
+/* BACKGROUND NETWORK */
+const cv=$('#bg'),cx=cv.getContext('2d');let W,Hh,pts=[],mx=-999,my=-999;
+function size(){const d=Math.min(devicePixelRatio||1,1.5);W=cv.width=innerWidth*d;Hh=cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);const n=innerWidth<700?34:64;pts=Array.from({length:n},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}))}
+function draw(){cx.clearRect(0,0,innerWidth,innerHeight);for(const p of pts){if(!RM){p.x+=p.vx;p.y+=p.vy}if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1}
+for(let i=0;i<pts.length;i++){const a=pts[i];cx.fillStyle='rgba(168,85,247,.8)';cx.fillRect(a.x,a.y,2,2);for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){cx.strokeStyle=`rgba(168,85,247,${.22*(1-d/130)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+const m=Math.hypot(a.x-mx,a.y-my);if(m<170){cx.strokeStyle=`rgba(34,211,238,${.5*(1-m/170)})`;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.stroke()}}
+if(!RM&&!document.hidden)requestAnimationFrame(draw)}
+size();addEventListener('resize',size);addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});draw();
 
-// ===== NAVBAR SCROLL =====
-const navbar = document.getElementById("navbar");
+/* SCROLL BAR, REVEAL, SPOTLIGHT, TILT */
+const bar=$('#bar');let tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${m>0?scrollY/m:0})`;tk=false})},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.card,.sec h2,.mind blockquote,.cf,.links').forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%4)*80+'ms';io.observe(el)});
+document.querySelectorAll('.spot').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}));
+const tl=$('.tilt');if(tl&&matchMedia('(hover:hover)').matches&&!RM){tl.addEventListener('pointermove',e=>{const r=tl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tl.style.transform=`perspective(700px) rotateY(${x*18}deg) rotateX(${-y*18}deg)`});tl.addEventListener('pointerleave',()=>tl.style.transform='')}
 
-window.addEventListener("scroll", () => {
-  if (window.scrollY > 50) {
-    navbar.classList.add("scrolled");
-  } else {
-    navbar.classList.remove("scrolled");
-  }
-  updateActiveNav();
-}, { passive: true });
+/* CONTACT FORM */
+$('#cf').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),t=`Hi Aftab, I'm ${f.get('name')} (${f.get('email')}).\n\n${f.get('message')}`;open_('https://wa.me/918437519784?text='+encodeURIComponent(t));$('#fn').textContent='Opening WhatsApp. Your message is ready to send.';e.target.reset()});
+const open_=u=>window.open(u,'_blank','noopener,noreferrer');
 
-// ===== MOBILE MENU =====
-const hamburger = document.getElementById("hamburger");
-const navLinks = document.getElementById("navLinks");
-
-if (hamburger && navLinks) {
-  hamburger.addEventListener("click", () => {
-    hamburger.classList.toggle("active");
-    navLinks.classList.toggle("active");
-  });
-
-  document.querySelectorAll(".nav-links a").forEach(link => {
-    link.addEventListener("click", () => {
-      hamburger.classList.remove("active");
-      navLinks.classList.remove("active");
-    });
-  });
-}
-
-// ===== ACTIVE NAV HIGHLIGHT =====
-const sections = document.querySelectorAll("section[id]");
-const navItems = document.querySelectorAll(".nav-links a");
-const mobItems = document.querySelectorAll(".mob-item");
-
-function updateActiveNav() {
-  let current = "";
-  sections.forEach(sec => {
-    const top = sec.offsetTop - 100;
-    if (window.scrollY >= top) current = sec.id;
-  });
-
-  navItems.forEach(a => {
-    a.classList.remove("active");
-    if (a.getAttribute("href") === "#" + current) a.classList.add("active");
-  });
-
-  mobItems.forEach(a => {
-    a.classList.remove("active");
-    if (a.getAttribute("href") === "#" + current) a.classList.add("active");
-  });
-}
-
-// ===== TYPEWRITER EFFECT (Hero Badge) =====
-const roles = [
-  "Cybersecurity Analyst",
-  "Penetration Tester",
-  "Malware Analyst",
-  "AI Prompt Engineer",
-  "Digital Polymath"
-];
-
-const typedRole = document.getElementById("typedRole");
-let roleIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
-
-function typeLoop() {
-  if (!typedRole) return;
-  const current = roles[roleIndex];
-
-  if (isDeleting) {
-    typedRole.textContent = current.substring(0, charIndex--);
-  } else {
-    typedRole.textContent = current.substring(0, charIndex++);
-  }
-
-  let delay = isDeleting ? 40 : 80;
-
-  if (!isDeleting && charIndex === current.length + 1) {
-    delay = 2000;
-    isDeleting = true;
-  } else if (isDeleting && charIndex === 0) {
-    isDeleting = false;
-    roleIndex = (roleIndex + 1) % roles.length;
-    delay = 500;
-  }
-
-  setTimeout(typeLoop, delay);
-}
-
-if (typedRole) {
-  // Start after a small delay so it doesn't feel abrupt
-  setTimeout(typeLoop, 800);
-}
-
-// ===== SKILL BARS ANIMATION =====
-const skillFills = document.querySelectorAll(".skill-fill");
-
-if (skillFills.length > 0) {
-  const skillObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const width = entry.target.getAttribute("data-width");
-        entry.target.style.width = width + "%";
-        skillObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.3 });
-
-  skillFills.forEach(fill => skillObserver.observe(fill));
-}
-
-// ===== COUNTER ANIMATION =====
-const counters = document.querySelectorAll("[data-count]");
-
-function animateCounter(el) {
-  const target = parseInt(el.getAttribute("data-count"));
-  let count = 0;
-  const step = target / 60;
-
-  function update() {
-    count += step;
-    if (count < target) {
-      el.textContent = Math.floor(count);
-      requestAnimationFrame(update);
-    } else {
-      el.textContent = target;
-    }
-  }
-  update();
-}
-
-if (counters.length > 0) {
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !entry.target.dataset.done) {
-        animateCounter(entry.target);
-        entry.target.dataset.done = "true";
-      }
-    });
-  }, { threshold: 0.5 });
-
-  counters.forEach(c => counterObserver.observe(c));
-}
-
-// ===== PARTICLES (Full Page) =====
-const particleContainer = document.getElementById("particles");
-
-if (particleContainer) {
-  const isMobile = window.innerWidth < 768;
-  const particleCount = isMobile ? 20 : 45;
-
-  function createParticle() {
-    const p = document.createElement("div");
-    p.classList.add("particle");
-
-    const size = Math.random() * 2.5 + 1;
-    p.style.width = size + "px";
-    p.style.height = size + "px";
-    p.style.left = Math.random() * 100 + "%";
-    p.style.bottom = "-10px";
-    p.style.animationDuration = (Math.random() * 12 + 10) + "s";
-    p.style.animationDelay = Math.random() * 8 + "s";
-    p.style.opacity = Math.random() * 0.5 + 0.3;
-
-    // Random colors: mostly cyan, some purple
-    if (Math.random() > 0.75) {
-      p.style.background = "#a855f7";
-      p.style.boxShadow = "0 0 8px #a855f7";
-    }
-
-    particleContainer.appendChild(p);
-
-    // Cleanup after animation completes
-    setTimeout(() => p.remove(), 24000);
-  }
-
-  // Initial batch
-  for (let i = 0; i < particleCount; i++) {
-    setTimeout(createParticle, i * 300);
-  }
-
-  // Continuous generation
-  setInterval(createParticle, isMobile ? 900 : 500);
-}
-
-// ===== CONTACT FORM → WHATSAPP =====
-const contactForm = document.getElementById("contactForm");
-
-if (contactForm) {
-  contactForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const name = contactForm.querySelector('input[name="name"]').value;
-    const email = contactForm.querySelector('input[name="email"]').value;
-    const subject = contactForm.querySelector('input[name="subject"]').value;
-    const message = contactForm.querySelector('textarea[name="message"]').value;
-
-    const text = "*New Message from Portfolio*%0A%0A*Name:* " + name +
-                 "%0A*Email:* " + email +
-                 "%0A*Subject:* " + subject +
-                 "%0A%0A*Message:*%0A" + message;
-
-    window.open("https://wa.me/918437519784?text=" + text, "_blank");
-  });
-}
-
-// ===== PHOTO FALLBACK =====
-const heroPhoto = document.querySelector(".hero-photo");
-if (heroPhoto) {
-  heroPhoto.addEventListener("error", function() {
-    this.style.display = "none";
-  });
-}
+/* TERMINAL */
+const term=$('#term'),out=$('#tout'),inp=$('#tcmd');
+const cmds={
+help:'Commands: whoami, projects, arsenal, mind, contact, sudo hire, clear, exit',
+whoami:'<b>Aftab Khan</b>\nPenetration tester, malware analyst, builder.\nINTJ. IQ 136. Hafiz-e-Quran (27 Paara). BSc Computer Science.\nMotto: Break. Learn. Rebuild.',
+projects:'The Aftab Archive  - web + Android + Aftab AI (live)\nORBIT AI           - research console (Supabase, OCR)\nAK Studio          - private creator app',
+arsenal:'Offense: web/network pentest, vuln assessment\nMalware: static + dynamic analysis\nBuild: Supabase, Android, secure auth + RLS\nAI: prompt engineering, workflows',
+mind:'"Existence has no inherent meaning. We write our own."\nTopics: quantum physics, singularity, consciousness, free will.',
+contact:'help.24x7.ak@gmail.com\nWhatsApp +91 84375 19784\nInstagram @aftab.khan.in'};
+const log=(h)=>{out.insertAdjacentHTML('beforeend',h+'\n');out.scrollTop=out.scrollHeight};
+function tOpen(){term.hidden=false;if(!out.textContent)log('AK terminal v2050. Type <b>help</b>.');inp.focus()}
+const tClose=()=>{term.hidden=true};
+$('#tbtn').onclick=()=>term.hidden?tOpen():tClose();$('#tx').onclick=tClose;
+addEventListener('keydown',e=>{if(e.key==='~'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();term.hidden?tOpen():tClose()}if(e.key==='Escape')tClose()});
+inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=inp.value.trim().toLowerCase();inp.value='';log('<b>$</b> '+c.replace(/</g,'&lt;'));
+if(c==='clear')out.innerHTML='';else if(c==='exit')tClose();else if(c==='sudo hire'){log('Access granted. Opening WhatsApp...');open_('https://wa.me/918437519784?text='+encodeURIComponent('Hi Aftab, I found your terminal. Let\'s talk.'))}
+else if(cmds[c])log(cmds[c]);else if(c)log('command not found: '+c.replace(/</g,'&lt;')+'. Try help.')});
