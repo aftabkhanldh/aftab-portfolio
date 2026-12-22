@@ -1,530 +1,747 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#060d1f">
-<title>Aftab Khan | Cybersecurity Analyst & Penetration Tester</title>
-<meta name="description" content="Aftab Khan — Cybersecurity Analyst, Penetration Tester, Digital Polymath.">
-<meta name="author" content="Aftab Khan">
-  <meta name="google-site-verification" content="tvLBvrKNvE-2aZhCGoj2GpEk-NrIHNnOqtB3lZ1XEKs" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#05080c">
+  <meta name="color-scheme" content="dark">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Aftab Khan (AK) | Cybersecurity Analyst • Penetration Tester • Builder</title>
+  <meta name="description" content="Aftab Khan (AK) — Cybersecurity Analyst, Penetration Tester, Malware Analyst, and Builder from India. Break. Learn. Rebuild.">
+  <meta name="author" content="Aftab Khan">
+  <meta name="google-site-verification" content="tvLBvrKNvE-2aZhCGoj2GpEk-NrIHNnOqtB3lZ1XEKs">
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="style.css">
+  <meta property="og:site_name" content="Aftab Khan (AK)">
+  <meta property="og:title" content="Aftab Khan (AK) | Cybersecurity Analyst &amp; Penetration Tester">
+  <meta property="og:description" content="Cybersecurity Analyst • Penetration Tester • Builder. Break. Learn. Rebuild.">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:image:alt" content="Aftab Khan (AK) — Cybersecurity Analyst, Penetration Tester, and Builder">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2305080c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='8' fill='none' stroke='%23b08d57' stroke-opacity='0.6' stroke-width='1.5'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Georgia,serif' font-weight='700' text-anchor='middle' fill='%23b08d57'%3EAK%3C/text%3E%3C/svg%3E">
+
+  <link rel="preload" as="image" href="assets/vault-door.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/seal.webp" fetchpriority="high">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Bebas+Neue&family=Cinzel:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="state-locked">
+  <a class="skip-link" href="#hero" id="skipLink">Skip gate</a>
 
-<!-- Scroll Progress Bar -->
-<div class="scroll-progress" id="scrollProgress"></div>
+  <!-- ===== LIVING SCENE (shared continuous backdrop) ===== -->
+  <div class="living-scene" id="livingScene" aria-hidden="true">
+    <div class="scene-layer scene-bg-wrap" data-parallax="bg">
+      <picture class="scene-picture">
+        <source media="(max-width: 768px)" srcset="assets/bg-mobile.webp" width="1080" height="1920">
+        <img
+          src="assets/bg-desktop.webp"
+          width="1920"
+          height="1080"
+          alt=""
+          class="scene-bg-img"
+          decoding="async"
+        >
+      </picture>
+    </div>
 
-<!-- Background Effects -->
-<div class="bg-grid"></div>
-<div class="bg-glow glow-1"></div>
-<div class="bg-glow glow-2"></div>
-<div class="bg-glow glow-3"></div>
-<div class="particles" id="particles"></div>
-<div class="cursor-glow" id="cursorGlow"></div>
+    <div class="scene-vignette"></div>
+    <div class="scene-shaft" id="sceneShaft"></div>
+    <canvas class="dust-canvas" id="dustCanvas"></canvas>
 
-<!-- ===== NAVBAR ===== -->
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="#hero" class="logo">
-      <span class="logo-icon">AK</span>
-      <span class="logo-text">Aftab Khan</span>
+    <div class="fog-layer fog-far" id="fogFar"></div>
+    <div class="fog-layer fog-near" id="fogNear"></div>
+    <div class="floor-shimmer"></div>
+
+    <div class="bat-layer bat-back" id="batBackLayer"></div>
+  </div>
+
+  <!-- ===== HUD FRAME (persistent chrome) ===== -->
+  <header class="hud-top">
+    <a href="#hero" class="hud-logo-link" id="hudLogoLink" aria-label="Aftab Khan Home">
+      <span class="hud-logo-wrap">
+        <img
+          src="assets/logo-bat.webp"
+          width="900"
+          height="482"
+          alt="AK bronze bat emblem"
+          class="hud-logo-img"
+          decoding="async"
+        >
+        <span class="hud-logo-sheen" aria-hidden="true"></span>
+      </span>
     </a>
 
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#hero" class="active">Home</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#services">Services</a></li>
-      <li><a href="#process">Process</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
+    <div class="hud-telemetry" aria-label="HUD controls and local time">
+      <button
+        type="button"
+        class="hud-sound-btn"
+        id="soundToggle"
+        aria-pressed="false"
+        aria-label="Mute sound"
+        title="Toggle sound"
+      >
+        <svg class="sound-ico sound-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor"/>
+          <path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="sound-ico sound-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor"/>
+          <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="sound-lbl" id="soundLabel">SFX</span>
+      </button>
+      <span class="tel-sep" aria-hidden="true">//</span>
+      <span class="tel-item" id="telTime">--:--:--</span>
+    </div>
+  </header>
 
-    <div class="nav-actions">
-      <a href="mailto:help.24x7.ak@gmail.com" class="btn-cv">
-        <i class="fa-solid fa-envelope"></i>
-        <span>Hire Me</span>
-      </a>
-      <div class="hamburger" id="hamburger">
-        <span></span><span></span><span></span>
-      </div>
+  <nav class="hud-ruler" id="hudRuler" aria-label="Section index">
+    <button type="button" class="ruler-tick is-active" data-ruler="00" aria-label="Section 00: Vault gate">
+      <span class="ruler-num">00</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </button>
+    <a href="#hero" class="ruler-tick" data-ruler="01" aria-label="Section 01: Hero">
+      <span class="ruler-num">01</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#origin" class="ruler-tick" data-ruler="02" aria-label="Section 02: Origin">
+      <span class="ruler-num">02</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#ecosystem" class="ruler-tick" data-ruler="03" aria-label="Section 03: Deployed Ecosystem">
+      <span class="ruler-num">03</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#archive" class="ruler-tick" data-ruler="04" aria-label="Section 04: The Aftab Archive">
+      <span class="ruler-num">04</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#orbit" class="ruler-tick" data-ruler="05" aria-label="Section 05: ORBIT-AI">
+      <span class="ruler-num">05</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#arsenal" class="ruler-tick" data-ruler="06" aria-label="Section 06: Arsenal">
+      <span class="ruler-num">06</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#mind" class="ruler-tick" data-ruler="07" aria-label="Section 07: Mind">
+      <span class="ruler-num">07</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#terminal" class="ruler-tick" data-ruler="08" aria-label="Section 08: Terminal">
+      <span class="ruler-num">08</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+    <a href="#signal" class="ruler-tick" data-ruler="09" aria-label="Section 09: Initiate Signal">
+      <span class="ruler-num">09</span>
+      <span class="ruler-mark" aria-hidden="true"></span>
+    </a>
+  </nav>
+
+  <div class="hud-scroll" id="hudScroll" hidden aria-hidden="true">SCROLL</div>
+
+  <!-- ===== TRANSMISSION TRANSITION OVERLAY (~600ms, never blocks scroll) ===== -->
+  <div class="tx-overlay" id="txOverlay" aria-hidden="true">
+    <div class="tx-slice tx-s1"></div>
+    <div class="tx-slice tx-s2"></div>
+    <div class="tx-slice tx-s3"></div>
+    <div class="tx-slice tx-s4"></div>
+    <div class="tx-slice tx-s5"></div>
+    <div class="tx-scanline"></div>
+    <div class="tx-swarm">
+      <svg class="tx-bat tx-b1" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b2" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b3" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b4" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b5" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
     </div>
   </div>
-</nav>
 
-<!-- ===== HERO ===== -->
-<section class="hero" id="hero">
-  <div class="hero-container">
+  <!-- ===== SECTION 00: SCI-FI VAULT PRE-BOOT GATE ===== -->
+  <section class="gate" id="gate" data-section="00" aria-label="Pre-boot ritual vault gate">
+    <div class="vault-door-frame" aria-hidden="true">
+      <div class="vault-half vault-left">
+        <img
+          src="assets/vault-door.webp"
+          width="1080"
+          height="1920"
+          alt=""
+          class="vault-door-img vault-door-img-left"
+          draggable="false"
+          decoding="sync"
+          fetchpriority="high"
+        >
+      </div>
+      <div class="vault-half vault-right">
+        <img
+          src="assets/vault-door.webp"
+          width="1080"
+          height="1920"
+          alt=""
+          class="vault-door-img vault-door-img-right"
+          draggable="false"
+          decoding="sync"
+          fetchpriority="high"
+        >
+      </div>
+    </div>
 
-    <div class="hero-left">
-      <div class="hero-badge">
-        <span class="status-dot"></span>
-        <span id="typedRole">Cybersecurity Analyst</span>
+    <div class="gate-veil" aria-hidden="true"></div>
+    <div class="gate-seam-glow" aria-hidden="true"></div>
+    <div class="gate-fog gate-fog-left" aria-hidden="true"></div>
+    <div class="gate-fog gate-fog-right" aria-hidden="true"></div>
+    <div class="gate-flare" aria-hidden="true"></div>
+
+    <div class="gate-eyebrow">
+      <p class="meta-primary">PRE-BOOT RITUAL // AFTAB KHAN</p>
+    </div>
+
+    <!-- Locked precisely onto vault-door recess center (49.8% x, 50.3% y) -->
+    <div class="vault-center-rig" id="vaultCenterRig">
+      <div class="vault-ring-wrap" aria-hidden="true">
+        <div class="vault-ring-rotor" id="vaultRingRotor">
+          <img
+            src="assets/vault-ring.webp"
+            width="900"
+            height="899"
+            alt=""
+            class="vault-ring-img"
+            draggable="false"
+            decoding="async"
+          >
+        </div>
       </div>
 
-      <h1>
-        I secure systems &<br>
-        <span class="gradient-text">decode the universe.</span>
-      </h1>
+      <div class="seal-stage" id="sealStage">
+        <!-- Minimal bronze progress arc hugging strictly outside Urdu text edge -->
+        <svg class="seal-dial-svg" id="sealDialSvg" viewBox="0 0 600 600" aria-hidden="true">
+          <circle class="dial-track" cx="300" cy="300" r="248"></circle>
+          <circle class="dial-progress" id="dialProgress" cx="300" cy="300" r="248"></circle>
+        </svg>
 
-      <p class="hero-desc">
-        I'm <strong>Aftab Khan</strong> — a passionate Penetration Tester, Malware Analyst, and Digital Polymath. From breaking into systems to breaking down reality through Quantum Physics — I go deep.
+        <!-- Inner bronze aperture glow strictly inside the open center hole -->
+        <div class="seal-iris-pulse" aria-hidden="true"></div>
+
+        <button
+          type="button"
+          class="seal-control"
+          id="sealControl"
+          role="slider"
+          aria-label="Hold and rotate the seal in a circle, or hold Space or Enter, to unlock home"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-valuetext="Handshake 0 percent"
+        >
+          <span class="seal-rotor" id="sealRotor">
+            <img
+              src="assets/seal.webp"
+              width="1200"
+              height="1200"
+              alt=""
+              class="seal-img"
+              draggable="false"
+              decoding="sync"
+              fetchpriority="high"
+            >
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="gate-prompt">
+      <p class="gate-handshake" aria-live="polite" aria-atomic="true">
+        HANDSHAKE: <span id="handshakePct">0%</span>
       </p>
+      <p class="gate-instruction">[ HOLD &amp; ROTATE SEAL TO UNLOCK HOME ]</p>
 
-      <div class="hero-btns">
-        <a href="#services" class="btn btn-primary">
-          View My Work <i class="fa-solid fa-arrow-right"></i>
-        </a>
-        <a href="https://wa.me/918437519784" target="_blank" class="btn btn-outline">
-          Let's Talk <i class="fa-brands fa-whatsapp"></i>
-        </a>
+      <div class="fp-wrap">
+        <div class="fp-burst" id="fpBurst" aria-hidden="true">
+          <svg class="fp-bat fb-1" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-2" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-3" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-4" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-5" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-6" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+        </div>
+
+        <button
+          type="button"
+          class="fp-pad"
+          id="fpPad"
+          aria-label="Hold to authorize unlock animation"
+        >
+          <svg class="fp-svg" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 32c0-9.9 7.2-18 16-18s16 8.1 16 18"/>
+            <path d="M21 34c0-7.2 4.9-13 11-13s11 5.8 11 13c0 5.5-1.2 10.6-3.4 15"/>
+            <path d="M26 35c0-4.4 2.7-8 6-8s6 3.6 6 8c0 5.2-1.1 10-3 14"/>
+            <path d="M32 33c0 6-1.2 11.4-3.6 16.5"/>
+            <path d="M14 40c1 3.6 2.8 7 5.2 9.8"/>
+            <path d="M21 41c.8 3.2 2.1 6.4 3.8 9.2"/>
+            <path d="M47.8 38c-.4 3.9-1.5 7.5-3.2 10.8"/>
+            <path d="M20 19c3.4-2.6 7.5-4 12-4 5.4 0 10.3 2.1 13.8 5.6"/>
+          </svg>
+          <span class="fp-scanline" aria-hidden="true"></span>
+        </button>
+        <span class="fp-label">HOLD TO AUTHORIZE</span>
       </div>
 
-      <div class="hero-socials">
-        <a href="https://wa.me/918437519784" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
-        <a href="tel:+918437519784"><i class="fa-solid fa-phone"></i></a>
-        <a href="mailto:help.24x7.ak@gmail.com"><i class="fa-solid fa-envelope"></i></a>
-        <a href="https://instagram.com/aftab.khan.in" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-        <a href="https://threads.net/@aftab.khan.in" target="_blank"><i class="fa-brands fa-threads"></i></a>
-      </div>
+      <p class="meta-secondary gate-motto">MY LIFE — MY RULE</p>
     </div>
+  </section>
 
-    <div class="hero-right">
-      <div class="photo-wrapper">
-        <div class="photo-glow-ring"></div>
-        <div class="photo-circle"></div>
-        <img src="profile.jpg" alt="Aftab Khan" class="hero-photo">
+  <!-- ===== SECTION 01: HERO ===== -->
+  <main id="main">
+    <section class="hero" id="hero" data-section="01" aria-label="Aftab Khan">
+      <h1 class="sr-only">Aftab Khan</h1>
 
-        <div class="float-card fc-1">
-          <i class="fa-solid fa-award"></i>
-          <div>
-            <strong>BSc CS</strong>
-            <span>Graduate</span>
-          </div>
+      <!-- Z-layer: Stone & lava name image + pulsing glow + crack embers BEHIND cutout -->
+      <div class="hero-name-layer" data-parallax="text" aria-hidden="true">
+        <div class="hero-name-stage" id="heroNameStage">
+          <picture class="hero-name-pic">
+            <source media="(orientation: portrait)" srcset="assets/name-mobile.webp" width="900" height="955">
+            <img
+              src="assets/name-desktop.webp"
+              width="1800"
+              height="473"
+              alt=""
+              class="hero-name-img"
+              loading="lazy"
+              decoding="async"
+            >
+          </picture>
+          <picture class="hero-name-pic hero-name-glow-pic">
+            <source media="(orientation: portrait)" srcset="assets/name-mobile-glow.webp" width="900" height="955">
+            <img
+              src="assets/name-desktop-glow.webp"
+              width="1800"
+              height="473"
+              alt=""
+              class="hero-name-img hero-name-glow-img"
+              loading="lazy"
+              decoding="async"
+            >
+          </picture>
+          <canvas class="ember-canvas" id="emberCanvas" aria-hidden="true"></canvas>
+        </div>
+      </div>
+
+      <!-- Z-layer: Hero cutout OVER letters (head & shoulders overlap, face never covered) -->
+      <div class="hero-person-layer" data-parallax="person">
+        <div class="hero-person-frame">
+          <img
+            src="assets/ak-hero.webp"
+            width="1000"
+            height="2114"
+            alt="Aftab Khan standing in a black coat"
+            class="hero-person-img"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
+      </div>
+
+      <!-- Full-width floor contact fade so coat hem blends seamlessly with zero side edges -->
+      <div class="hero-person-fade" aria-hidden="true"></div>
+
+      <!-- Foreground bats layer (sparse, framing edges) -->
+      <div class="bat-layer bat-front" id="batFrontLayer" aria-hidden="true"></div>
+
+      <!-- Lower-right Urdu signature -->
+      <p class="hero-urdu" lang="ur" dir="rtl">آفتاب</p>
+
+      <!-- Bottom-left architect identity -->
+      <div class="hero-meta">
+        <p class="meta-primary">CYBERSECURITY ANALYST • PENETRATION TESTER • BUILDER</p>
+        <p class="meta-secondary">MY LIFE — MY RULE</p>
+      </div>
+    </section>
+
+    <!-- ===== SECTION 02: ORIGIN ===== -->
+    <section class="corridor-section origin-section" id="origin" data-section="02" aria-labelledby="originHeading">
+      <div class="origin-layout">
+        <div class="origin-figure-wrap" data-parallax-item="origin">
+          <img
+            src="assets/ak-origin.webp"
+            width="535"
+            height="1081"
+            alt="Aftab Khan portrait in a black coat"
+            class="origin-figure-img reveal-rise"
+            loading="lazy"
+            decoding="async"
+          >
         </div>
 
-        <div class="float-card fc-2">
-          <i class="fa-solid fa-shield-halved"></i>
-          <div>
-            <strong>Pentester</strong>
-            <span>Security Expert</span>
-          </div>
-        </div>
+        <div class="origin-content">
+          <h2 class="section-heading metal-heading reveal-item" id="originHeading" data-text="02 / ORIGIN">02 / ORIGIN</h2>
 
-        <div class="float-card fc-3">
-          <i class="fa-solid fa-star"></i>
-          <div>
-            <strong>136 IQ</strong>
-            <span>INTJ Mind</span>
+          <div class="origin-lines">
+            <p class="origin-line reveal-item" style="--reveal-i: 1;">BREAK. LEARN. REBUILD.</p>
+            <p class="origin-line reveal-item" style="--reveal-i: 2;">MALWARE ANALYSIS. PENETRATION TESTING. SECURE BUILDS.</p>
+            <p class="origin-line reveal-item" style="--reveal-i: 3;">BSc COMPUTER SCIENCE. SECURITY GETS ATTENTION. DEPTH EARNS TRUST.</p>
           </div>
-        </div>
 
-        <div class="info-pill">
-          <i class="fa-solid fa-code"></i>
-          <div>
-            <strong>Secure Code</strong>
-            <span>Scalable Solutions</span>
+          <div class="origin-urdu-wrap reveal-item" style="--reveal-i: 4;">
+            <p class="origin-urdu bronze-urdu" lang="ur" dir="rtl">آفتاب</p>
+            <span class="origin-bat" id="originBat" aria-hidden="true">
+              <svg class="bat-svg" viewBox="0 0 120 56" aria-hidden="true">
+                <g class="bat-wing bat-wing-l">
+                  <path d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z"/>
+                </g>
+                <g class="bat-wing bat-wing-r">
+                  <path d="M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z"/>
+                </g>
+                <path class="bat-body" d="M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/>
+              </svg>
+            </span>
           </div>
         </div>
       </div>
-    </div>
 
-  </div>
-</section>
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
 
-<!-- ===== ABOUT + SKILLS ===== -->
-<section class="section" id="about">
-  <div class="container">
-    <div class="about-grid">
-
-      <div class="about-card">
-        <div class="card-header">
-          <i class="fa-solid fa-user"></i>
-          <h3>About Me</h3>
+    <!-- ===== SECTION 03: DEPLOYED ECOSYSTEM ===== -->
+    <section class="corridor-section ecosystem-section" id="ecosystem" data-section="03" aria-labelledby="ecosystemHeading">
+      <div class="ecosystem-inner">
+        <div class="ecosystem-header reveal-item">
+          <h2 class="section-heading metal-heading ecosystem-heading" id="ecosystemHeading">03 / DEPLOYED ECOSYSTEM</h2>
         </div>
-        <p>
-          I'm a <strong>BSc Computer Science</strong> graduate with a rare mix of technical depth and creative vision. An <strong>INTJ</strong> with <strong>136 IQ</strong>, <strong>Hafiz-e-Quran (27 Paara)</strong>, and an <strong>Urdu Fokania</strong> degree holder.
+
+        <div
+          class="door-stage reveal-rise"
+          id="doorStage"
+          tabindex="0"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Deployed ecosystem doors. Use left and right arrow keys or drag horizontally to orbit."
+        >
+          <div class="door-track" id="doorTrack">
+            <!-- Populated cleanly from CONFIG.ecosystem.doors in script.js -->
+          </div>
+        </div>
+
+        <div class="ecosystem-controls reveal-item" style="--reveal-i: 2;">
+          <p class="orbit-hint" id="orbitHint" aria-live="polite">[ 01 / 03 - DRAG TO ORBIT ]</p>
+          <div class="orbit-slider" id="orbitSlider" role="tablist" aria-label="Select ecosystem door">
+            <span class="orbit-slider-line" aria-hidden="true"></span>
+            <span class="orbit-slider-thumb" id="orbitThumb" aria-hidden="true"></span>
+            <button type="button" class="orbit-dot is-active" data-door-idx="0" role="tab" aria-selected="true" aria-label="01 The Aftab Archive"></button>
+            <button type="button" class="orbit-dot" data-door-idx="1" role="tab" aria-selected="false" aria-label="02 ORBIT-AI"></button>
+            <button type="button" class="orbit-dot" data-door-idx="2" role="tab" aria-selected="false" aria-label="03 Aftab Art Blog"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== SECTION 04: THE AFTAB ARCHIVE ===== -->
+    <section class="corridor-section archive-section" id="archive" data-section="04" aria-labelledby="archiveHeading">
+      <div class="archive-layout">
+        <div class="archive-content">
+          <p class="archive-url reveal-item">the-aftab-archive.vercel.app</p>
+          <h2 class="archive-heading reveal-item" id="archiveHeading" style="--reveal-i: 1;">THE AFTAB<br>ARCHIVE</h2>
+          <p class="archive-tagline reveal-item" style="--reveal-i: 2;">FROM SINGULARITY TO CONSCIOUSNESS — A MIND, A UNIVERSE.</p>
+
+          <ul class="archive-tags reveal-item" style="--reveal-i: 3;" aria-label="Archive components">
+            <li>WEB APP</li>
+            <li>MOBILE APK</li>
+            <li>ADMIN DASHBOARD</li>
+            <li>SHARED SUPABASE</li>
+          </ul>
+
+          <div class="reveal-item" style="--reveal-i: 4;">
+            <a
+              href="https://the-aftab-archive.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="arch-btn"
+              id="archiveLink"
+            >[ ENTER ARCHIVE → ]</a>
+          </div>
+        </div>
+
+        <div class="archive-figure-col" data-parallax-item="archive">
+          <div class="archive-figure-box reveal-rise">
+            <img
+              src="assets/archive-figure.webp"
+              width="1000"
+              height="1320"
+              alt="Masked archivist figure standing beside an open book on a stone pedestal"
+              class="archive-figure-img"
+              loading="lazy"
+              decoding="async"
+            >
+
+            <!-- Small black SVG bats gently circling the open book (x~17%, y~44% of cutout) -->
+            <div class="book-bats" aria-hidden="true">
+              <div class="book-bat-orbit bbo-1">
+                <span class="book-bat-sprite">
+                  <svg class="bat-svg" viewBox="0 0 120 56" aria-hidden="true">
+                    <g class="bat-wing bat-wing-l"><path d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z"/></g>
+                    <g class="bat-wing bat-wing-r"><path d="M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z"/></g>
+                    <path class="bat-body" d="M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="book-bat-orbit bbo-2">
+                <span class="book-bat-sprite">
+                  <svg class="bat-svg" viewBox="0 0 120 56" aria-hidden="true">
+                    <g class="bat-wing bat-wing-l"><path d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z"/></g>
+                    <g class="bat-wing bat-wing-r"><path d="M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z"/></g>
+                    <path class="bat-body" d="M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="book-bat-orbit bbo-3">
+                <span class="book-bat-sprite">
+                  <svg class="bat-svg" viewBox="0 0 120 56" aria-hidden="true">
+                    <g class="bat-wing bat-wing-l"><path d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z"/></g>
+                    <g class="bat-wing bat-wing-r"><path d="M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z"/></g>
+                    <path class="bat-body" d="M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== SECTION 05: ORBIT-AI ===== -->
+    <section class="corridor-section orbit-section" id="orbit" data-section="05" aria-labelledby="orbitHeading">
+      <div class="orbit-layout">
+        <div class="orbit-content">
+          <p class="orbit-eyebrow reveal-item">05 //</p>
+          <h2 class="section-heading metal-heading orbit-heading reveal-item" id="orbitHeading" style="--reveal-i: 1;">ORBIT-AI</h2>
+          <p class="orbit-sub reveal-item" style="--reveal-i: 2;">AI RESEARCH CONSOLE</p>
+          <p class="orbit-built reveal-item" style="--reveal-i: 3;">BUILT WITH: CLAUDE • GEMINI • ANTIGRAVITY</p>
+
+          <div class="reveal-item" style="--reveal-i: 4;">
+            <a
+              href="https://github.com/aftabkhanldh/orbit-ai-releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="arch-btn"
+              id="orbitLink"
+            >[ INSPECT SYSTEM → ]</a>
+          </div>
+        </div>
+
+        <div class="orbit-visual-col" data-parallax-item="sphere">
+          <div class="orbit-sphere-stage reveal-rise">
+            <div class="orbit-sphere-float">
+              <img
+                src="assets/orbit-sphere.webp"
+                width="885"
+                height="756"
+                alt="ORBIT-AI mechanical sphere surrounded by bronze-trimmed orbital rings"
+                class="orbit-sphere-img"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
+            <div class="orbit-sphere-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== SECTION 06: ARSENAL ===== -->
+    <section class="corridor-section arsenal-section" id="arsenal" data-section="06" aria-labelledby="arsenalHeading">
+      <div class="arsenal-inner">
+        <div class="section-top reveal-item">
+          <p class="section-eyebrow">06 // CAPABILITIES</p>
+          <h2 class="section-heading metal-heading" id="arsenalHeading">06 / ARSENAL</h2>
+        </div>
+
+        <div class="arsenal-grid">
+          <article class="arsenal-item reveal-item" style="--reveal-i: 1;">
+            <span class="arsenal-idx">01</span>
+            <h3>Penetration Testing</h3>
+            <p>Web and network security assessments, vulnerability mapping, and clear hardening reports.</p>
+          </article>
+
+          <article class="arsenal-item reveal-item" style="--reveal-i: 2;">
+            <span class="arsenal-idx">02</span>
+            <h3>Malware Analysis</h3>
+            <p>Static and dynamic sample inspection, behaviour tracing, and honest technical breakdown.</p>
+          </article>
+
+          <article class="arsenal-item reveal-item" style="--reveal-i: 3;">
+            <span class="arsenal-idx">03</span>
+            <h3>Secure Web + Android Builds</h3>
+            <p>Full-stack web and Android applications built with proper auth and row-level security.</p>
+          </article>
+
+          <article class="arsenal-item reveal-item" style="--reveal-i: 4;">
+            <span class="arsenal-idx">04</span>
+            <h3>AI Prompt Engineering</h3>
+            <p>Focused prompt design and practical AI workflows built with clear guardrails.</p>
+          </article>
+        </div>
+
+        <p class="arsenal-also reveal-item" style="--reveal-i: 5;">
+          Also: phone repair and unlocking, photography, financial advisory, cyber cafe operations.
         </p>
-        <p>
-          I don't just fix computers — I contemplate consciousness, free will, and the eventual heat death of the universe.
-        </p>
+      </div>
 
-        <div class="about-info">
-          <div class="info-row">
-            <i class="fa-solid fa-user"></i>
-            <span><strong>Name:</strong> Aftab Khan</span>
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== SECTION 07: MIND ===== -->
+    <section class="corridor-section mind-section" id="mind" data-section="07" aria-labelledby="mindHeading">
+      <div class="mind-inner">
+        <div class="mind-side">
+          <p class="mind-urdu bronze-urdu" lang="ur" dir="rtl">آفتاب</p>
+          <p class="mind-sub-label">IDEAS &amp; REFLECTION</p>
+        </div>
+
+        <div class="mind-stage">
+          <h2 class="section-heading metal-heading mind-heading reveal-item" id="mindHeading">07 / MIND</h2>
+
+          <!-- Crisp glass lens WITHOUT backdrop-filter -->
+          <div class="mind-lens" id="mindLens" aria-hidden="true">
+            <span class="lens-highlight"></span>
+            <span class="lens-rim"></span>
+            <span class="lens-bronze-arc"></span>
           </div>
-          <div class="info-row">
-            <i class="fa-solid fa-location-dot"></i>
-            <span><strong>Location:</strong> India</span>
-          </div>
-          <div class="info-row">
-            <i class="fa-solid fa-envelope"></i>
-            <span><strong>Email:</strong> help.24x7.ak@gmail.com</span>
-          </div>
-          <div class="info-row">
-            <i class="fa-solid fa-circle-check"></i>
-            <span><strong>Status:</strong> Open to Work</span>
-          </div>
-        </div>
 
-        <a href="#contact" class="btn btn-primary btn-sm">
-          Contact Me <i class="fa-solid fa-arrow-right"></i>
-        </a>
-      </div>
-
-      <div class="skills-card" id="skills">
-        <div class="card-header">
-          <i class="fa-solid fa-code"></i>
-          <h3>My Expertise</h3>
-        </div>
-
-        <div class="skill-bar">
-          <div class="skill-info"><span>Penetration Testing</span><span>95%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="95"></div></div>
-        </div>
-
-        <div class="skill-bar">
-          <div class="skill-info"><span>Malware Analysis</span><span>90%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="90"></div></div>
-        </div>
-
-        <div class="skill-bar">
-          <div class="skill-info"><span>Phone Unlocking & Repair</span><span>88%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="88"></div></div>
-        </div>
-
-        <div class="skill-bar">
-          <div class="skill-info"><span>AI Prompt Engineering</span><span>92%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="92"></div></div>
-        </div>
-
-        <div class="skill-bar">
-          <div class="skill-info"><span>Photography & Editing</span><span>85%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="85"></div></div>
-        </div>
-
-        <div class="skill-bar">
-          <div class="skill-info"><span>Financial Advisory</span><span>80%</span></div>
-          <div class="skill-track"><div class="skill-fill" data-width="80"></div></div>
-        </div>
-
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ===== SERVICES ===== -->
-<section class="section" id="services">
-  <div class="container">
-    <div class="section-header">
-      <h2><i class="fa-solid fa-briefcase"></i> My Services</h2>
-      <a href="#contact" class="view-all">View All <i class="fa-solid fa-arrow-right"></i></a>
-    </div>
-
-    <div class="services-grid">
-
-      <div class="service-card">
-        <div class="service-img service-img-1">
-          <i class="fa-solid fa-bug"></i>
-          <span class="service-tag">Cybersecurity</span>
-        </div>
-        <div class="service-body">
-          <h3>Penetration Testing</h3>
-          <p>Full security audits, vulnerability assessment, and system hardening.</p>
-          <div class="service-tech">
-            <span>Pentest</span><span>Malware</span><span>Hardening</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="service-card">
-        <div class="service-img service-img-2">
-          <i class="fa-solid fa-mobile-screen-button"></i>
-          <span class="service-tag">Hardware</span>
-        </div>
-        <div class="service-body">
-          <h3>Phone Unlocking & Repair</h3>
-          <p>Software unlocking, hardware repairs, and complete diagnostics.</p>
-          <div class="service-tech">
-            <span>Unlock</span><span>Repair</span><span>Diagnostics</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="service-card">
-        <div class="service-img service-img-3">
-          <i class="fa-solid fa-camera-retro"></i>
-          <span class="service-tag">Creative</span>
-        </div>
-        <div class="service-body">
-          <h3>Photography & Editing</h3>
-          <p>Professional shoots, cinematic color grading, poster & banner design.</p>
-          <div class="service-tech">
-            <span>Shoot</span><span>Color</span><span>Design</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="service-card">
-        <div class="service-img service-img-4">
-          <i class="fa-solid fa-robot"></i>
-          <span class="service-tag">AI</span>
-        </div>
-        <div class="service-body">
-          <h3>AI & Prompt Engineering</h3>
-          <p>Custom AI workflows, prompt writing, and automation for creators.</p>
-          <div class="service-tech">
-            <span>Prompt</span><span>AI</span><span>Automation</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="service-card">
-        <div class="service-img service-img-5">
-          <i class="fa-solid fa-chart-line"></i>
-          <span class="service-tag">Finance</span>
-        </div>
-        <div class="service-body">
-          <h3>Financial Advisory</h3>
-          <p>Smart investment guidance, financial planning, and money management.</p>
-          <div class="service-tech">
-            <span>Invest</span><span>Plan</span><span>Grow</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="service-card">
-        <div class="service-img service-img-6">
-          <i class="fa-solid fa-store"></i>
-          <span class="service-tag">Digital</span>
-        </div>
-        <div class="service-body">
-          <h3>Cyber Cafe Ops</h3>
-          <p>Complete online services, Jio promoter work, documentation.</p>
-          <div class="service-tech">
-            <span>Services</span><span>Digital</span><span>Jio</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ===== PROCESS ===== -->
-<section class="section" id="process">
-  <div class="container">
-    <div class="section-header">
-      <h2><i class="fa-solid fa-diagram-project"></i> My Work Process</h2>
-    </div>
-
-    <div class="process-grid">
-
-      <div class="process-step">
-        <div class="process-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
-        <div class="process-num">01</div>
-        <h4>Recon</h4>
-        <p>Understanding your needs & scope.</p>
-      </div>
-
-      <div class="process-step">
-        <div class="process-icon"><i class="fa-solid fa-clipboard-list"></i></div>
-        <div class="process-num">02</div>
-        <h4>Plan</h4>
-        <p>Strategy, tools, and roadmap.</p>
-      </div>
-
-      <div class="process-step">
-        <div class="process-icon"><i class="fa-solid fa-pen-ruler"></i></div>
-        <div class="process-num">03</div>
-        <h4>Execute</h4>
-        <p>Deep dive into the task.</p>
-      </div>
-
-      <div class="process-step">
-        <div class="process-icon"><i class="fa-solid fa-code"></i></div>
-        <div class="process-num">04</div>
-        <h4>Secure</h4>
-        <p>Fix, harden, and verify.</p>
-      </div>
-
-      <div class="process-step">
-        <div class="process-icon"><i class="fa-solid fa-shield-halved"></i></div>
-        <div class="process-num">05</div>
-        <h4>Report</h4>
-        <p>Clear documentation & results.</p>
-      </div>
-
-      <div class="process-step">
-        <div class="process-icon"><i class="fa-solid fa-rocket"></i></div>
-        <div class="process-num">06</div>
-        <h4>Deliver</h4>
-        <p>Handover & support.</p>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ===== PHILOSOPHY + NUMBERS ===== -->
-<section class="section" id="philosophy">
-  <div class="container">
-    <div class="phil-numbers-grid">
-
-      <div class="phil-box">
-        <div class="card-header">
-          <i class="fa-solid fa-quote-left"></i>
-          <h3>Beyond the Code</h3>
-        </div>
-        <p class="phil-quote">"Existence has no inherent meaning — yet we create our own."</p>
-        <div class="phil-tags">
-          <span><i class="fa-solid fa-atom"></i> Quantum Physics</span>
-          <span><i class="fa-solid fa-infinity"></i> Singularity</span>
-          <span><i class="fa-solid fa-brain"></i> Consciousness</span>
-          <span><i class="fa-solid fa-scale-balanced"></i> Free Will</span>
-          <span><i class="fa-solid fa-book-open"></i> Book Writing</span>
-          <span><i class="fa-solid fa-comments"></i> Philosophy</span>
-        </div>
-      </div>
-
-      <div class="numbers-box">
-        <div class="card-header">
-          <i class="fa-solid fa-chart-simple"></i>
-          <h3>By The Numbers</h3>
-        </div>
-        <div class="numbers-grid">
-          <div class="number-item">
-            <span class="num" data-count="136">0</span>
-            <span class="num-label">IQ Score</span>
-          </div>
-          <div class="number-item">
-            <span class="num" data-count="27">0</span>
-            <span class="num-label">Paara Hifz</span>
-          </div>
-          <div class="number-item">
-            <span class="num-text">INTJ</span>
-            <span class="num-label">Personality</span>
-          </div>
-          <div class="number-item">
-            <span class="num" data-count="100">0</span>
-            <span class="num-label">% Commitment</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ===== CONTACT ===== -->
-<section class="section" id="contact">
-  <div class="container">
-    <div class="contact-wrapper">
-
-      <div class="contact-left">
-        <h2>Let's Build Something Great</h2>
-        <p>Have a system to secure, a photo to shoot, or a problem to solve? I'd love to hear from you.</p>
-
-        <div class="contact-info-list">
-          <a href="mailto:help.24x7.ak@gmail.com" class="contact-info-item">
-            <i class="fa-solid fa-envelope"></i>
-            <div>
-              <span class="ci-label">Email</span>
-              <span class="ci-value">help.24x7.ak@gmail.com</span>
+          <div class="mind-themes">
+            <div class="mind-theme reveal-item is-focus" data-mind-idx="0" style="--reveal-i: 1;" tabindex="0">
+              <span class="mind-num">01 —</span>
+              <h3>Mortality and Digital Immortality</h3>
             </div>
-          </a>
-          <a href="tel:+918437519784" class="contact-info-item">
-            <i class="fa-solid fa-phone"></i>
-            <div>
-              <span class="ci-label">Phone</span>
-              <span class="ci-value">+91 84375 19784</span>
+            <div class="mind-theme reveal-item" data-mind-idx="1" style="--reveal-i: 2;" tabindex="0">
+              <span class="mind-num">02 —</span>
+              <h3>Singularity to Consciousness</h3>
             </div>
-          </a>
-          <a href="https://wa.me/918437519784" target="_blank" class="contact-info-item">
-            <i class="fa-brands fa-whatsapp"></i>
-            <div>
-              <span class="ci-label">WhatsApp</span>
-              <span class="ci-value">Chat Now</span>
-            </div>
-          </a>
-          <div class="contact-info-item">
-            <i class="fa-solid fa-circle-check"></i>
-            <div>
-              <span class="ci-label">Availability</span>
-              <span class="ci-value">Open to Work</span>
+            <div class="mind-theme reveal-item" data-mind-idx="2" style="--reveal-i: 3;" tabindex="0">
+              <span class="mind-num">03 —</span>
+              <h3>The Architecture of Solitude</h3>
             </div>
           </div>
         </div>
-
-        <a href="https://wa.me/918437519784" target="_blank" class="btn btn-primary">
-          Send Message <i class="fa-brands fa-whatsapp"></i>
-        </a>
       </div>
 
-      <div class="contact-right">
-        <form class="contact-form" id="contactForm">
-          <div class="form-row">
-            <div class="form-group">
-              <label>Your Name</label>
-              <input type="text" name="name" placeholder="John Doe" required>
-            </div>
-            <div class="form-group">
-              <label>Your Email</label>
-              <input type="email" name="email" placeholder="john@example.com" required>
-            </div>
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== SECTION 08: TERMINAL ===== -->
+    <section class="corridor-section terminal-section" id="terminal" data-section="08" aria-labelledby="terminalHeading">
+      <div class="terminal-inner">
+        <div class="section-top reveal-item">
+          <p class="section-eyebrow">08 // INTERACTIVE SHELL</p>
+          <h2 class="section-heading metal-heading" id="terminalHeading">08 / TERMINAL</h2>
+        </div>
+
+        <div class="console-shell reveal-rise" role="region" aria-label="Interactive portfolio terminal">
+          <div class="console-bar">
+            <span class="console-title">ak@void:~</span>
+            <span class="console-status">LOCAL // READ-ONLY</span>
           </div>
-          <div class="form-group">
-            <label>Subject</label>
-            <input type="text" name="subject" placeholder="I need help with..." required>
+
+          <div class="console-chips" aria-label="Quick terminal commands">
+            <button type="button" class="cmd-chip" data-cmd="help">help</button>
+            <button type="button" class="cmd-chip" data-cmd="whoami">whoami</button>
+            <button type="button" class="cmd-chip" data-cmd="projects">projects</button>
+            <button type="button" class="cmd-chip" data-cmd="arsenal">arsenal</button>
+            <button type="button" class="cmd-chip" data-cmd="contact">contact</button>
+            <button type="button" class="cmd-chip" data-cmd="clear">clear</button>
           </div>
-          <div class="form-group">
-            <label>Message</label>
-            <textarea name="message" rows="4" placeholder="Tell me about your project..." required></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary btn-block">
-            Send via WhatsApp <i class="fa-brands fa-whatsapp"></i>
-          </button>
-          <p class="form-note">Form will open WhatsApp with your message pre-filled.</p>
-        </form>
+
+          <div class="console-output" id="consoleOutput" aria-live="polite"></div>
+
+          <form class="console-input-row" id="consoleForm" autocomplete="off">
+            <label class="console-prompt" for="consoleInput">ak@void:~$</label>
+            <input
+              id="consoleInput"
+              class="console-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="type 'help' or tap a chip"
+            >
+          </form>
+        </div>
       </div>
 
-    </div>
-  </div>
-</section>
+      <div class="section-floor-fade" aria-hidden="true"></div>
+    </section>
 
-<!-- ===== FOOTER ===== -->
-<footer class="footer">
-  <div class="footer-container">
-    <div class="footer-brand">
-      <span class="logo-icon">AK</span>
-      <span>Aftab Khan</span>
-    </div>
-    <p class="footer-copy">© 2026 Aftab Khan. All rights reserved. Built with <i class="fa-solid fa-heart"></i></p>
-    <div class="footer-links">
-      <a href="#hero">Home</a>
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#contact">Contact</a>
-    </div>
-  </div>
-</footer>
+    <!-- ===== SECTION 09: INITIATE SIGNAL ===== -->
+    <section class="corridor-section signal-section" id="signal" data-section="09" aria-labelledby="signalHeading">
+      <div class="signal-inner">
+        <div class="signal-layout">
+          <div class="signal-left">
+            <p class="section-eyebrow reveal-item">09 // OPEN CHANNEL</p>
+            <h2 class="section-heading metal-heading signal-heading reveal-item" id="signalHeading" style="--reveal-i: 1;">INITIATE<br>SIGNAL</h2>
 
-<!-- Mobile Bottom Nav -->
-<div class="mobile-nav">
-  <a href="#hero" class="mob-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
-  <a href="#about" class="mob-item"><i class="fa-solid fa-user"></i><span>About</span></a>
-  <a href="#services" class="mob-item"><i class="fa-solid fa-briefcase"></i><span>Work</span></a>
-  <a href="#contact" class="mob-item"><i class="fa-solid fa-paper-plane"></i><span>Contact</span></a>
-</div>
+            <div class="signal-links reveal-item" style="--reveal-i: 2;">
+              <a href="mailto:help.24x7.ak@gmail.com" class="signal-link-row">
+                <span class="sl-lbl">EMAIL</span>
+                <span class="sl-val">help.24x7.ak@gmail.com</span>
+              </a>
+              <a href="https://wa.me/918437519784" target="_blank" rel="noopener noreferrer" class="signal-link-row">
+                <span class="sl-lbl">WHATSAPP</span>
+                <span class="sl-val">+91 84375 19784</span>
+              </a>
+              <a href="https://instagram.com/aftab.khan.in" target="_blank" rel="noopener noreferrer" class="signal-link-row">
+                <span class="sl-lbl">INSTAGRAM</span>
+                <span class="sl-val">aftab.khan.in</span>
+              </a>
+            </div>
+          </div>
 
-<script src="script.js"></script>
+          <form class="signal-form reveal-rise" id="signalForm">
+            <div class="sig-field">
+              <label for="sigName">01 / NAME</label>
+              <input id="sigName" name="name" type="text" autocomplete="name" placeholder="Your name or organization" required>
+            </div>
+            <div class="sig-field">
+              <label for="sigContact">02 / CONTACT</label>
+              <input id="sigContact" name="contact" type="text" autocomplete="email" placeholder="Email or WhatsApp number" required>
+            </div>
+            <div class="sig-field">
+              <label for="sigMessage">03 / MESSAGE</label>
+              <textarea id="sigMessage" name="message" rows="4" placeholder="Project, audit scope, or message..." required></textarea>
+            </div>
+            <button type="submit" class="arch-btn sig-submit">[ TRANSMIT SIGNAL → ]</button>
+            <p class="sig-note" id="sigStatus" role="status">Opens WhatsApp with your encoded message ready to send.</p>
+          </form>
+        </div>
+
+        <footer class="site-footer">
+          <span>© 2026 AFTAB KHAN (AK)</span>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <span>MY LIFE — MY RULE</span>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <span class="footer-urdu" lang="ur" dir="rtl">آفتاب</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <style>
+      .gate { display: none !important; }
+      body.state-locked { overflow: auto !important; height: auto !important; }
+      main#main > section.hero { display: flex !important; }
+      .hero-name-stage, .hero-person-frame, .hero-urdu, .hero-meta, .reveal-item, .reveal-rise { opacity: 1 !important; transform: none !important; }
+    </style>
+  </noscript>
+
+  <script src="script.js" defer></script>
 </body>
 </html>
