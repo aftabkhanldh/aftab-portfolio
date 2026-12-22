@@ -60,16 +60,19 @@ html {
   font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
   max-width: 100%;
 }
 
 body {
   background-color: var(--obsidian);
   color: var(--ink);
-  min-height: 100svh;
-  min-height: 100dvh;
-  overflow-x: hidden;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
   max-width: 100%;
   position: relative;
   -webkit-tap-highlight-color: transparent;
@@ -79,6 +82,32 @@ body.state-locked {
   overflow: hidden;
   height: 100svh;
   height: 100dvh;
+}
+
+/* One-section-per-screen deck viewport */
+main#main {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+main#main > section {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+main#main > section.is-active-page {
+  display: flex;
 }
 
 img {
@@ -1288,19 +1317,34 @@ html {
 }
 
 .corridor-section {
-  position: relative;
-  min-height: 100svh;
-  min-height: 100dvh;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  display: flex;
+  height: 100svh;
+  height: 100dvh;
+  display: none;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(86px, 11vh, 128px) max(clamp(46px, 6vw, 96px), calc(var(--safe-r) + 34px)) clamp(68px, 10vh, 104px) max(var(--pad-x), var(--safe-l));
-  overflow-x: clip;
-  overflow-y: visible;
+  padding: clamp(66px, 9vh, 96px) max(clamp(46px, 6vw, 96px), calc(var(--safe-r) + 34px)) clamp(38px, 6vh, 64px) max(var(--pad-x), var(--safe-l));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 12;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 100svh;
+}
+
+.corridor-section.is-active-page {
+  display: flex;
+}
+
+/* Keep tall sections scrollable from top rather than clipping top edge inside flex center */
+.corridor-section > * {
+  margin-block: auto;
+  flex-shrink: 0;
+}
+
+.corridor-section > .section-floor-fade {
+  margin-block: 0;
 }
 
 .section-floor-fade {
@@ -2876,6 +2920,237 @@ body.quality-low .bbo-3 {
 
   .signal-form {
     padding: 18px 14px;
+  }
+}
+
+/* ===== COMPACT MOBILE FIT (360×668 priority — zero top/bottom clipping) ===== */
+@media (max-width: 768px) {
+  .hud-ruler {
+    gap: clamp(4px, 0.95dvh, 9px);
+  }
+  .ruler-tick {
+    min-height: 15px;
+    font-size: 0.48rem;
+  }
+  .corridor-section {
+    padding: 62px 34px 28px 14px;
+  }
+  .ecosystem-inner {
+    gap: 10px;
+  }
+  .ecosystem-heading {
+    font-size: clamp(1.95rem, 8.8vw, 2.7rem);
+    line-height: 0.94;
+  }
+  .door-stage {
+    height: clamp(232px, 41dvh, 320px);
+  }
+  .door-card {
+    width: clamp(118px, 34vw, 168px);
+  }
+  .door-card.is-archive {
+    width: clamp(132px, 38vw, 184px);
+  }
+  .door-caption {
+    top: calc(100% + 6px);
+  }
+  .door-title {
+    font-size: 1.08rem;
+  }
+  .door-url {
+    font-size: 0.52rem;
+  }
+  .ecosystem-controls {
+    margin-top: 48px;
+    gap: 6px;
+  }
+}
+
+@media (max-height: 720px) and (max-width: 768px) {
+  .hero-name-layer {
+    padding-top: 56px;
+  }
+  .hero-name {
+    font-size: clamp(4.7rem, 26.5vw, 6.2rem);
+    line-height: 0.84;
+  }
+  .hero-person-frame {
+    height: min(68dvh, 456px);
+  }
+  .hero-urdu {
+    bottom: calc(44px + var(--safe-b));
+    right: 26px;
+    font-size: 2.05rem;
+  }
+  .hero-meta {
+    bottom: calc(12px + var(--safe-b));
+  }
+  .origin-layout {
+    gap: 10px;
+  }
+  .origin-content {
+    gap: 8px;
+  }
+  .section-heading {
+    font-size: clamp(2.15rem, 10vw, 3rem);
+  }
+  .origin-line {
+    font-size: 0.62rem;
+    line-height: 1.42;
+    padding: 7px 0;
+  }
+  .origin-urdu {
+    font-size: 2.2rem;
+  }
+  .origin-figure-img {
+    height: min(41dvh, 274px);
+  }
+  .ecosystem-heading {
+    font-size: 1.85rem;
+  }
+  .door-stage {
+    height: 226px;
+  }
+  .door-card {
+    width: 118px;
+  }
+  .door-card.is-archive {
+    width: 132px;
+  }
+  .ecosystem-controls {
+    margin-top: 46px;
+  }
+  .archive-layout {
+    gap: 10px;
+  }
+  .archive-content {
+    gap: 8px;
+  }
+  .archive-url {
+    font-size: 0.6rem;
+  }
+  .archive-heading {
+    font-size: 2.05rem;
+  }
+  .archive-tagline {
+    font-size: 0.62rem;
+    line-height: 1.45;
+  }
+  .archive-tags {
+    gap: 6px 12px;
+    padding: 8px 0;
+  }
+  .archive-tags li {
+    font-size: 0.56rem;
+  }
+  .archive-figure-box {
+    height: min(37dvh, 245px);
+  }
+  .orbit-layout {
+    gap: 14px;
+  }
+  .orbit-content {
+    gap: 8px;
+  }
+  .orbit-heading {
+    font-size: 2.9rem;
+  }
+  .orbit-sub {
+    font-size: 0.68rem;
+  }
+  .orbit-built {
+    font-size: 0.58rem;
+    padding: 8px 0;
+  }
+  .orbit-sphere-stage {
+    width: min(56vw, 200px);
+  }
+  .arsenal-inner {
+    gap: 12px;
+  }
+  .arsenal-grid {
+    gap: 8px;
+  }
+  .arsenal-item {
+    padding: 8px 0;
+    gap: 3px;
+  }
+  .arsenal-item h3 {
+    font-size: 1.24rem;
+  }
+  .arsenal-item p {
+    font-size: 0.6rem;
+    line-height: 1.42;
+  }
+  .arsenal-also {
+    font-size: 0.58rem;
+    line-height: 1.45;
+  }
+  .mind-stage {
+    gap: 12px;
+  }
+  .mind-urdu {
+    font-size: 2.2rem;
+  }
+  .mind-heading {
+    font-size: 2.2rem;
+  }
+  .mind-theme {
+    padding: 12px 0;
+  }
+  .mind-theme h3 {
+    font-size: 1.08rem;
+  }
+  .terminal-inner {
+    gap: 12px;
+  }
+  .console-chips {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .cmd-chip {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 0.64rem;
+  }
+  .console-output {
+    min-height: 132px;
+    max-height: 196px;
+    padding: 10px 12px;
+    font-size: 0.64rem;
+  }
+  .signal-inner {
+    gap: 14px;
+  }
+  .signal-layout {
+    gap: 12px;
+  }
+  .signal-left {
+    gap: 8px;
+  }
+  .signal-heading {
+    font-size: 2.5rem;
+  }
+  .signal-link-row {
+    padding: 6px 0;
+  }
+  .sl-val {
+    font-size: 0.7rem;
+  }
+  .signal-form {
+    padding: 12px;
+    gap: 10px;
+  }
+  .sig-field textarea {
+    min-height: 62px;
+    padding: 6px 8px;
+  }
+  .sig-field input {
+    padding: 6px 8px;
+  }
+  .site-footer {
+    padding-top: 8px;
+    font-size: 0.54rem;
   }
 }
 

@@ -161,6 +161,14 @@ const CONFIG = {
     charset: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/•—"
   },
 
+  // === DECK NAVIGATION (one section per screen) ===
+  deck: {
+    lockMs: 780,                // Transition ke dauran input lock (ms)
+    swapDelayMs: 185,           // Shutters peak pe section swap time (ms)
+    swipeThresholdPx: 44,       // Deliberate vertical swipe min distance
+    wheelThreshold: 18          // Trackpad noise ignore threshold
+  },
+
   // === HONEST TELEMETRY ===
   telemetry: {
     clockIntervalMs: 1000       // Local clock update interval
@@ -645,8 +653,7 @@ const CONFIG = {
       gate.setAttribute("aria-hidden", "true");
     }
 
-    setActiveRuler("01");
-    updateScrollCue();
+    goToSection(0, { instant: true, triggerTx: false });
     scheduleShimmerWave(true);
   }
 
@@ -838,8 +845,14 @@ const CONFIG = {
 
   let currentSectionCode = "00";
 
+  // ===== ONE-SECTION-PER-SCREEN DECK CONTROLLER =====
+  const pageSections = sections.filter((s) => s.getAttribute("data-section") !== "00");
+  let activePageIdx = 0;
+  let isNavLocked = false;
+  let navLockTimer = null;
+  let navSwapTimer = null;
+
   function setActiveRuler(code) {
-    const prev = currentSectionCode;
     currentSectionCode = code;
     rulerButtons.forEach((el) => {
       const match = el.getAttribute("data-ruler") === code;
@@ -851,74 +864,209 @@ const CONFIG = {
       }
     });
     updateScrollCue();
-    if (isUnlocked && prev !== code && prev !== "00") {
-      playSectionWhoosh();
-      triggerTransmission(code);
-    }
   }
 
-  if ("IntersectionObserver" in window && sections.length > 0) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const sec = entry.target;
-          const code = sec.getAttribute("data-section");
-          if (code === "00") return;
+  function applyActivePage(idx) {
+    const clamped = Math.max(0, Math.min(pageSections.length - 1, idx));
+    activePageIdx = clamped;
+    const targetSec = pageSections[clamped];
+    const targetCode = targetSec.getAttribute("data-section") || "01";
 
-          if (entry.isIntersecting) {
-            activeSections.add(code);
-            sectionRatios.set(code, entry.intersectionRatio);
-            sec.classList.add("is-in-view");
-            if (isUnlocked) {
-              sec.classList.add("is-visible");
-              if (code === "02" && !originBatFired && originBat && !prefersReduced()) {
-                originBatFired = true;
-                window.setTimeout(() => originBat.classList.add("is-flying-once"), 520);
-              }
-            }
-          } else {
-            activeSections.delete(code);
-            sectionRatios.delete(code);
-            sec.classList.remove("is-in-view");
-          }
+    activeSections.clear();
+    pageSections.forEach((sec, i) => {
+      const isTarget = i === clamped;
+      sec.classList.toggle("is-active-page", isTarget);
+      sec.classList.toggle("is-in-view", isTarget);
+      if (isTarget) {
+        sec.scrollTop = 0;
+        activeSections.add(targetCode);
+        // Trigger entrance reveal next frame so CSS transition plays cleanly
+        window.requestAnimationFrame(() => {
+          sec.classList.add("is-visible");
         });
-
-        if (!isUnlocked && !isUnlocking) {
-          setActiveRuler("00");
-          return;
+        if (targetCode === "02" && !originBatFired && originBat && !prefersReduced()) {
+          originBatFired = true;
+          window.setTimeout(() => originBat.classList.add("is-flying-once"), 520);
         }
-
-        let best = null;
-        let bestRatio = -1;
-        sectionRatios.forEach((ratio, code) => {
-          if (code === "00") return;
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            best = code;
-          }
-        });
-        if (best) setActiveRuler(best);
-      },
-      { threshold: [0.18, 0.45, 0.7] }
-    );
-    sections.forEach((sec) => io.observe(sec));
-  }
-
-  // Clicking ruler 00 replays pre-boot ritual cleanly
-  const ruler00 = document.querySelector('[data-ruler="00"]');
-  if (ruler00) {
-    ruler00.addEventListener("click", () => {
-      if (isUnlocked) replayGate();
+        if (targetCode === "03") {
+          layoutDoors();
+        }
+      }
     });
+
+    setActiveRuler(targetCode);
+    if (targetCode === "01") resizeDustCanvas();
   }
+
+  function goToSection(targetIdx, { instant = false, triggerTx = true } = {}) {
+    if (!isUnlocked && !instant) return;
+    const clamped = Math.max(0, Math.min(pageSections.length - 1, targetIdx));
+    if (!instant && clamped === activePageIdx) return;
+    if (!instant && isNavLocked) return;
+
+    if (navLockTimer) window.clearTimeout(navLockTimer);
+    if (navSwapTimer) window.clearTimeout(navSwapTimer);
+
+    const targetCode = pageSections[clamped].getAttribute("data-section") || "01";
+
+    if (instant || !triggerTx || prefersReduced()) {
+      applyActivePage(clamped);
+      if (!instant && triggerTx && prefersReduced()) {
+        playSectionWhoosh();
+        triggerTransmission(targetCode);
+      }
+      isNavLocked = false;
+      return;
+    }
+
+    isNavLocked = true;
+    playSectionWhoosh();
+    triggerTransmission(targetCode);
+
+    navSwapTimer = window.setTimeout(() => {
+      applyActivePage(clamped);
+    }, CONFIG.deck.swapDelayMs);
+
+    navLockTimer = window.setTimeout(() => {
+      isNavLocked = false;
+    }, CONFIG.deck.lockMs);
+  }
+
+  function getScrollEdge(sec) {
+    if (!sec) return { atTop: true, atBottom: true };
+    const maxScroll = Math.max(0, sec.scrollHeight - sec.clientHeight);
+    return {
+      atTop: sec.scrollTop <= 2,
+      atBottom: maxScroll <= 2 || sec.scrollTop >= maxScroll - 2
+    };
+  }
+
+  function canScrollInternally(target, dirY) {
+    const sc = target && target.closest ? target.closest("#consoleOutput") : null;
+    if (!sc) return false;
+    const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    if (max <= 2) return false;
+    if (dirY > 0) return sc.scrollTop < max - 2;
+    return sc.scrollTop > 2;
+  }
+
+  // Ruler taps jump directly (00 replays gate)
+  rulerButtons.forEach((btn) => {
+    const code = btn.getAttribute("data-ruler");
+    if (code === "00") {
+      btn.addEventListener("click", () => {
+        if (isUnlocked) replayGate();
+      });
+      return;
+    }
+    btn.addEventListener("click", (e) => {
+      if (!isUnlocked) {
+        e.preventDefault();
+        return;
+      }
+      const idx = pageSections.findIndex((s) => s.getAttribute("data-section") === code);
+      if (idx >= 0) {
+        e.preventDefault();
+        goToSection(idx);
+      }
+    });
+  });
 
   if (hudLogoLink) {
     hudLogoLink.addEventListener("click", (e) => {
-      if (!isUnlocked) {
-        e.preventDefault();
-      }
+      e.preventDefault();
+      if (isUnlocked) goToSection(0);
     });
   }
+
+  // Wheel navigation (one wheel burst at edge = one section)
+  window.addEventListener("wheel", (e) => {
+    if (!isUnlocked || isUnlocking) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (Math.abs(e.deltaY) < CONFIG.deck.wheelThreshold) return;
+    if (canScrollInternally(e.target, e.deltaY)) return;
+
+    const sec = pageSections[activePageIdx];
+    const { atTop, atBottom } = getScrollEdge(sec);
+    if (e.deltaY > 0 && atBottom) {
+      e.preventDefault();
+      if (!isNavLocked) goToSection(activePageIdx + 1);
+    } else if (e.deltaY < 0 && atTop) {
+      e.preventDefault();
+      if (!isNavLocked) goToSection(activePageIdx - 1);
+    }
+  }, { passive: false });
+
+  // Touch swipe navigation (edge-gated, ignores carousel horizontal drag)
+  const mainEl = document.getElementById("main");
+  if (mainEl) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartAtTop = false;
+    let touchStartAtBottom = false;
+    let touchSkip = false;
+
+    mainEl.addEventListener("touchstart", (e) => {
+      if (!isUnlocked || isUnlocking || e.touches.length !== 1) {
+        touchSkip = true;
+        return;
+      }
+      const t = e.touches[0];
+      const tgt = e.target;
+      const inField = tgt && tgt.closest && tgt.closest("input, textarea, select, #consoleOutput");
+      touchSkip = Boolean(inField);
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      const edge = getScrollEdge(pageSections[activePageIdx]);
+      touchStartAtTop = edge.atTop;
+      touchStartAtBottom = edge.atBottom;
+    }, { passive: true });
+
+    mainEl.addEventListener("touchend", (e) => {
+      if (touchSkip || !isUnlocked || isUnlocking || isNavLocked || e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      // Ignore horizontal/diagonal drags (e.g. door carousel orbiting!)
+      if (Math.abs(dx) > Math.abs(dy) * 0.8) return;
+      if (Math.abs(dy) < CONFIG.deck.swipeThresholdPx) return;
+
+      const edge = getScrollEdge(pageSections[activePageIdx]);
+      if (dy < 0 && touchStartAtBottom && edge.atBottom) {
+        goToSection(activePageIdx + 1);
+      } else if (dy > 0 && touchStartAtTop && edge.atTop) {
+        goToSection(activePageIdx - 1);
+      }
+    }, { passive: true });
+  }
+
+  // Keyboard navigation (ArrowUp/Down, PageUp/Down, Home/End)
+  window.addEventListener("keydown", (e) => {
+    if (!isUnlocked || isUnlocking) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+
+    const { atTop, atBottom } = getScrollEdge(pageSections[activePageIdx]);
+    if (e.key === "PageDown") {
+      e.preventDefault();
+      goToSection(activePageIdx + 1);
+    } else if (e.key === "PageUp") {
+      e.preventDefault();
+      goToSection(activePageIdx - 1);
+    } else if (e.key === "ArrowDown" && atBottom) {
+      e.preventDefault();
+      goToSection(activePageIdx + 1);
+    } else if (e.key === "ArrowUp" && atTop) {
+      e.preventDefault();
+      goToSection(activePageIdx - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      goToSection(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      goToSection(pageSections.length - 1);
+    }
+  });
 
   // ===== SCROLL CUE (hidden on gate and on the final section) =====
   function getLastSectionCode() {
