@@ -1660,6 +1660,8 @@ html {
 }
 
 .door-img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -1667,11 +1669,11 @@ html {
   -webkit-user-drag: none;
 }
 
-/* Living Ink Portal inside empty door-frame.webp (obsidian & bronze ONLY, transform/opacity) */
+/* Living Ink Portal tucked cleanly behind transparent door-frame.webp opening */
 .ink-portal {
   position: absolute;
-  inset: 14.5% 17% 6% 17%;
-  z-index: 2;
+  inset: 16% 20% 2% 20%;
+  z-index: 0;
   overflow: hidden;
   background: radial-gradient(ellipse 80% 76% at 50% 48%, rgba(28, 22, 13, 0.94) 0%, #05080c 82%);
   pointer-events: none;
