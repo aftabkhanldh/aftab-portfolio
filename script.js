@@ -169,14 +169,26 @@ const CONFIG = {
     wheelThreshold: 18          // Trackpad noise ignore threshold
   },
 
-  // === HERO 3D TILT & RISING EMBERS (small canvas, DPR=1) ===
+  // === HERO LAVA CRACK FLAMES & EMBERS (tiny canvas, DPR=1, Hero 01 ONLY) ===
   embers: {
-    normalCount: 22,            // Normal devices pe rising embers
+    normalCount: 22,            // Normal devices pe rising embers/sparks
     lowCount: 9,                // Low-end / low FPS mode mein embers
+    normalFlames: 7,            // Chhote crack flame tongues (normal)
+    lowFlames: 3,               // Chhote crack flame tongues (low-end)
     maxDpr: 1,                  // Strict DPR=1 mobile GPU cap
     redrawIntervalMs: 33,       // ~30fps ember draw throttle
-    tiltMaxDegX: 5.5,           // Vertical 3D tilt (deg)
-    tiltMaxDegY: 6.5            // Horizontal 3D tilt (deg)
+    mobileCracks: [
+      [0.492, 0.175], [0.154, 0.311], [0.853, 0.158], [0.721, 0.241],
+      [0.607, 0.315], [0.944, 0.332], [0.323, 0.888], [0.416, 0.884],
+      [0.580, 0.780], [0.046, 0.689], [0.416, 0.643], [0.812, 0.705],
+      [0.940, 0.800], [0.657, 0.763], [0.323, 0.660], [0.557, 0.821]
+    ],
+    desktopCracks: [
+      [0.077, 0.655], [0.134, 0.283], [0.248, 0.374], [0.259, 0.729],
+      [0.364, 0.505], [0.428, 0.340], [0.487, 0.721], [0.568, 0.366],
+      [0.575, 0.738], [0.693, 0.307], [0.693, 0.763], [0.735, 0.275],
+      [0.752, 0.681], [0.809, 0.556], [0.913, 0.397], [0.974, 0.596]
+    ]
   },
 
   // === HONEST TELEMETRY ===
@@ -225,9 +237,7 @@ const CONFIG = {
   const batFrontLayer = document.getElementById("batFrontLayer");
   const dustCanvas = document.getElementById("dustCanvas");
   const emberCanvas = document.getElementById("emberCanvas");
-  const heroNameEl = document.getElementById("heroName");
   const originBat = document.getElementById("originBat");
-  const heroChars = Array.from(document.querySelectorAll("#heroName .ch"));
   const parallaxLayers = {
     bg: document.querySelector('[data-parallax="bg"]'),
     text: document.querySelector('[data-parallax="text"]'),
@@ -639,21 +649,11 @@ const CONFIG = {
     body.classList.remove("state-locked");
     body.classList.add("state-unlocked");
 
-    // Apply staggered letter delays right before reveal
-    heroChars.forEach((ch, idx) => {
-      if (instant || prefersReduced()) {
-        ch.style.transitionDelay = "0s";
-      } else {
-        ch.style.transitionDelay = `${(idx * 55)}ms`;
-      }
-    });
-
     if (instant) {
       lockOutGatePermanently();
     }
 
     goToSection(0, { instant: true, triggerTx: false });
-    scheduleShimmerWave(true);
   }
 
   // Pointer events (touch + mouse unified)
@@ -1144,11 +1144,6 @@ const CONFIG = {
         parallaxLayers.text.style.transform =
           `translate3d(${(px * CONFIG.parallax.textStrength).toFixed(2)}px, ${(py * CONFIG.parallax.textStrength * 0.6).toFixed(2)}px, 0)`;
       }
-      if (heroNameEl) {
-        const rx = (-py * CONFIG.embers.tiltMaxDegX).toFixed(2);
-        const ry = (px * CONFIG.embers.tiltMaxDegY).toFixed(2);
-        heroNameEl.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-      }
       if (parallaxLayers.person) {
         parallaxLayers.person.style.transform =
           `translate3d(${(px * CONFIG.parallax.personStrength).toFixed(2)}px, ${(py * CONFIG.parallax.personStrength * 0.35).toFixed(2)}px, 0)`;
@@ -1415,31 +1410,6 @@ const CONFIG = {
     }
   }
 
-  // ===== METALLIC SHIMMER WAVE (opacity-only, paused when Hero is offscreen) =====
-  let shimmerTimer = null;
-
-  function triggerShimmerWave() {
-    if (isTabHidden || !isUnlocked || !activeSections.has("01") || prefersReduced() || heroChars.length === 0) return;
-    heroChars.forEach((ch, idx) => {
-      ch.classList.remove("is-glint");
-      window.setTimeout(() => {
-        if (!isTabHidden && isUnlocked && activeSections.has("01")) ch.classList.add("is-glint");
-      }, idx * CONFIG.shimmer.letterStaggerMs);
-      window.setTimeout(() => {
-        ch.classList.remove("is-glint");
-      }, idx * CONFIG.shimmer.letterStaggerMs + 1050);
-    });
-  }
-
-  function scheduleShimmerWave(first = false) {
-    if (shimmerTimer) window.clearTimeout(shimmerTimer);
-    if (prefersReduced()) return;
-    const wait = first ? 1800 : CONFIG.shimmer.nameIntervalMs;
-    shimmerTimer = window.setTimeout(() => {
-      triggerShimmerWave();
-      scheduleShimmerWave(false);
-    }, wait);
-  }
 
   // ===== LOCAL CLOCK + INTERNAL ADAPTIVE FPS CHECK (not shown publicly) =====
   let fpsFrameCount = 0;
@@ -1550,68 +1520,128 @@ const CONFIG = {
     mainRafId = window.requestAnimationFrame(tick);
   }
 
-  // ===== HERO RISING EMBERS & SPARKS (strict DPR=1, throttled ~30fps, Hero 01 ONLY) =====
+  // ===== HERO LAVA CRACK FLAMES & EMBERS (strict DPR=1, ~30fps, Hero 01 ONLY) =====
   let emberCtx = emberCanvas ? emberCanvas.getContext("2d") : null;
   let emberW = 0;
   let emberH = 0;
   let emberPool = [];
+  let flamePool = [];
   let lastEmberDrawMs = 0;
+  const portraitMedia = window.matchMedia("(orientation: portrait)");
+
+  function getActiveCracks() {
+    return portraitMedia.matches ? CONFIG.embers.mobileCracks : CONFIG.embers.desktopCracks;
+  }
 
   function resizeEmberCanvas() {
     if (!emberCanvas || !emberCtx) return;
+    const w = Math.round(emberCanvas.clientWidth || 0);
+    const h = Math.round(emberCanvas.clientHeight || 0);
+    if (w < 4 || h < 4) return;
     const dpr = Math.min(CONFIG.embers.maxDpr, 1);
-    const w = Math.max(1, Math.round(emberCanvas.clientWidth || window.innerWidth));
-    const h = Math.max(1, Math.round(emberCanvas.clientHeight || window.innerHeight * 0.56));
+    const sizeChanged = w !== emberW || h !== emberH;
     emberW = w;
     emberH = h;
     emberCanvas.width = Math.round(emberW * dpr);
     emberCanvas.height = Math.round(emberH * dpr);
     emberCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (sizeChanged && emberPool.length > 0) createEmberPool();
   }
 
-  function makeEmber(randomY) {
-    const isSpark = Math.random() > 0.72;
+  function makeEmber(randomLife) {
+    const cracks = getActiveCracks();
+    const [cx, cy] = cracks[Math.floor(Math.random() * cracks.length)];
+    const isSpark = Math.random() > 0.68;
+    const baseW = emberW || 360;
+    const baseH = emberH || 300;
+    const life = randomLife ? Math.random() : 0;
     return {
-      x: (0.14 + Math.random() * 0.72) * (emberW || 360),
-      y: randomY ? Math.random() * (emberH || 300) : (emberH || 300) * (0.76 + Math.random() * 0.22),
-      r: isSpark ? rand(0.9, 1.6) : rand(1.3, 2.5),
-      vy: isSpark ? -rand(0.95, 1.75) : -rand(0.32, 0.78),
-      vx: rand(-0.28, 0.28),
-      life: randomY ? Math.random() : 0,
-      decay: isSpark ? rand(0.012, 0.024) : rand(0.005, 0.011),
+      x: cx * baseW + rand(-6, 6),
+      y: cy * baseH + rand(-3, 3) - (randomLife ? life * 48 : 0),
+      r: isSpark ? rand(0.8, 1.45) : rand(1.1, 2.2),
+      vy: isSpark ? -rand(0.78, 1.42) : -rand(0.28, 0.62),
+      vx: rand(-0.22, 0.22),
+      life,
+      decay: isSpark ? rand(0.015, 0.028) : rand(0.008, 0.015),
       phase: rand(0, Math.PI * 2),
-      hue: isSpark ? "#ffd18b" : (Math.random() > 0.5 ? "#e07d38" : "#b08d57")
+      hue: isSpark ? "#ffd48f" : (Math.random() > 0.45 ? "#ff6d24" : "#d99242")
+    };
+  }
+
+  function makeFlame(idx) {
+    const cracks = getActiveCracks();
+    const [cx, cy] = cracks[(idx * 2 + Math.floor(Math.random() * 2)) % cracks.length];
+    return {
+      cx,
+      cy,
+      w: rand(3.2, 5.4),
+      h: rand(8, 15),
+      phase: rand(0, Math.PI * 2),
+      speed: rand(3.2, 5.6)
     };
   }
 
   function createEmberPool() {
-    const count = isLowQuality ? CONFIG.embers.lowCount : CONFIG.embers.normalCount;
+    const eCount = isLowQuality ? CONFIG.embers.lowCount : CONFIG.embers.normalCount;
+    const fCount = isLowQuality ? CONFIG.embers.lowFlames : CONFIG.embers.normalFlames;
     emberPool = [];
-    for (let i = 0; i < count; i++) {
-      emberPool.push(makeEmber(true));
-    }
+    for (let i = 0; i < eCount; i++) emberPool.push(makeEmber(true));
+    flamePool = [];
+    for (let i = 0; i < fCount; i++) flamePool.push(makeFlame(i));
   }
 
   function stepEmbers(nowMs) {
     if (!emberCtx || prefersReduced() || !isUnlocked || !activeSections.has("01")) return;
-    if (emberW === 0 || emberH === 0) return;
+    if (emberW < 4 || emberH < 4) return;
     const interval = isLowQuality ? CONFIG.embers.redrawIntervalMs * 2 : CONFIG.embers.redrawIntervalMs;
     if (nowMs - lastEmberDrawMs < interval) return;
     lastEmberDrawMs = nowMs;
     const t = nowMs / 1000;
 
     emberCtx.clearRect(0, 0, emberW, emberH);
+
+    // Subtle tapered flame tongues licking out of real lava cracks
+    for (let i = 0; i < flamePool.length; i++) {
+      const f = flamePool[i];
+      const wave = Math.sin(t * f.speed + f.phase);
+      const flick = 0.65 + 0.35 * Math.sin(t * (f.speed * 1.7) + f.phase * 1.9);
+      const fx = f.cx * emberW;
+      const fy = f.cy * emberH;
+      const fh = f.h * (0.78 + 0.36 * flick);
+      const fw = f.w;
+      const tipX = fx + wave * 3.2;
+
+      emberCtx.globalAlpha = 0.36 + 0.34 * flick;
+      emberCtx.fillStyle = "#ff6b1c";
+      emberCtx.beginPath();
+      emberCtx.moveTo(fx - fw, fy);
+      emberCtx.quadraticCurveTo(fx - fw * 0.65, fy - fh * 0.55, tipX, fy - fh);
+      emberCtx.quadraticCurveTo(fx + fw * 0.65, fy - fh * 0.55, fx + fw, fy);
+      emberCtx.closePath();
+      emberCtx.fill();
+
+      emberCtx.globalAlpha = 0.45 + 0.35 * flick;
+      emberCtx.fillStyle = "#ffd37a";
+      emberCtx.beginPath();
+      emberCtx.moveTo(fx - fw * 0.42, fy);
+      emberCtx.quadraticCurveTo(fx, fy - fh * 0.35, tipX * 0.6 + fx * 0.4, fy - fh * 0.56);
+      emberCtx.quadraticCurveTo(fx + fw * 0.35, fy - fh * 0.28, fx + fw * 0.42, fy);
+      emberCtx.closePath();
+      emberCtx.fill();
+    }
+
+    // Small sparks & embers drifting upward from cracks
     for (let i = 0; i < emberPool.length; i++) {
       const e = emberPool[i];
-      e.x += e.vx + Math.sin(t * 1.9 + e.phase) * 0.3;
+      e.x += e.vx + Math.sin(t * 2.1 + e.phase) * 0.28;
       e.y += e.vy;
       e.life += e.decay;
       if (e.life >= 1 || e.y < -8) {
         emberPool[i] = makeEmber(false);
         continue;
       }
-      const alpha = e.life < 0.15 ? e.life / 0.15 : (1 - e.life);
-      emberCtx.globalAlpha = Math.max(0, Math.min(0.9, alpha * 0.85));
+      const alpha = e.life < 0.16 ? e.life / 0.16 : (1 - e.life);
+      emberCtx.globalAlpha = Math.max(0, Math.min(0.92, alpha * 0.88));
       emberCtx.fillStyle = e.hue;
       emberCtx.beginPath();
       emberCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
@@ -1638,13 +1668,8 @@ const CONFIG = {
         window.cancelAnimationFrame(mainRafId);
         mainRafId = null;
       }
-      if (shimmerTimer) {
-        window.clearTimeout(shimmerTimer);
-        shimmerTimer = null;
-      }
     } else {
       startLoop();
-      if (isUnlocked) scheduleShimmerWave(false);
     }
   });
 
