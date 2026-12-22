@@ -76,7 +76,26 @@
       </span>
     </a>
 
-    <div class="hud-telemetry" aria-label="Local time">
+    <div class="hud-telemetry" aria-label="HUD controls and local time">
+      <button
+        type="button"
+        class="hud-sound-btn"
+        id="soundToggle"
+        aria-pressed="false"
+        aria-label="Mute sound"
+        title="Toggle sound"
+      >
+        <svg class="sound-ico sound-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor"/>
+          <path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="sound-ico sound-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h4l5-4v13l-5-4H4z" fill="currentColor"/>
+          <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="sound-lbl" id="soundLabel">SFX</span>
+      </button>
+      <span class="tel-sep" aria-hidden="true">//</span>
       <span class="tel-item" id="telTime">--:--:--</span>
     </div>
   </header>

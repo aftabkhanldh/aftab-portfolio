@@ -454,6 +454,43 @@ body.quality-low .fog-far {
   color: var(--bronze-dim);
 }
 
+.hud-sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid rgba(176, 141, 87, 0.42);
+  background: rgba(5, 8, 12, 0.56);
+  color: var(--bronze);
+  font-family: var(--font-mono);
+  font-size: clamp(0.54rem, 0.75vw, 0.64rem);
+  letter-spacing: 0.14em;
+  pointer-events: auto;
+  transition: border-color 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+}
+
+.hud-sound-btn:hover {
+  border-color: var(--bronze-light);
+  color: var(--bronze-light);
+}
+
+.hud-sound-btn.is-muted {
+  color: var(--moon);
+  border-color: rgba(159, 180, 196, 0.34);
+  opacity: 0.78;
+}
+
+.sound-ico {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.hud-sound-btn .sound-off { display: none; }
+.hud-sound-btn.is-muted .sound-on { display: none; }
+.hud-sound-btn.is-muted .sound-off { display: block; }
+
 /* Right-edge vertical ruler 00-09 */
 .hud-ruler {
   position: fixed;

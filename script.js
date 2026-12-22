@@ -141,6 +141,18 @@ const CONFIG = {
     floatSec: 7.5               // Slow up-down float cycle (sec)
   },
 
+  // === SOUND & VIBRATION (Web Audio synth, zero files) ===
+  sound: {
+    enabled: true,              // Default unmuted (starts only after first touch/key)
+    storageKey: "ak_v2_sound_muted",
+    masterVolume: 0.26,         // Overall sound volume (0..1)
+    tickMinMs: 75,              // 100% ke paas fast clockwork tick
+    tickMaxMs: 280,             // 0% pe slow clockwork tick
+    humBaseHz: 58,              // Rising hum start pitch
+    humMaxHz: 196,              // Rising hum end pitch
+    whooshCooldownMs: 650       // Section whoosh spam rokne ke liye
+  },
+
   // === HONEST TELEMETRY ===
   telemetry: {
     clockIntervalMs: 1000       // Local clock update interval
@@ -322,6 +334,214 @@ const CONFIG = {
     }
   }
 
+  // ===== WEB AUDIO SYNTH ENGINE (zero files, starts after first gesture) =====
+  const soundToggleBtn = document.getElementById("soundToggle");
+  let soundMuted = !CONFIG.sound.enabled;
+  try {
+    const savedMute = window.localStorage.getItem(CONFIG.sound.storageKey);
+    if (savedMute === "1") soundMuted = true;
+    else if (savedMute === "0") soundMuted = false;
+  } catch {}
+
+  let audioCtx = null;
+  let masterGain = null;
+  let noiseBuf = null;
+  let humOsc = null;
+  let humGain = null;
+  let lastTickSoundMs = 0;
+  let lastWhooshMs = 0;
+
+  function syncMuteUI() {
+    if (!soundToggleBtn) return;
+    soundToggleBtn.classList.toggle("is-muted", soundMuted);
+    soundToggleBtn.setAttribute("aria-pressed", soundMuted ? "true" : "false");
+    soundToggleBtn.setAttribute("aria-label", soundMuted ? "Unmute sound" : "Mute sound");
+    const lbl = document.getElementById("soundLabel");
+    if (lbl) lbl.textContent = soundMuted ? "OFF" : "SFX";
+  }
+
+  function ensureAudio() {
+    if (soundMuted || isTabHidden) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = CONFIG.sound.masterVolume;
+        masterGain.connect(audioCtx.destination);
+        // Short reusable noise buffer for clicks, stone rumble, and whoosh
+        const sr = audioCtx.sampleRate;
+        noiseBuf = audioCtx.createBuffer(1, sr * 1.4, sr);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      } catch {
+        return null;
+      }
+    }
+    if (audioCtx.state === "suspended") {
+      try { audioCtx.resume(); } catch {}
+    }
+    return audioCtx;
+  }
+
+  function unlockAudioOnGesture() {
+    if (!soundMuted) ensureAudio();
+  }
+
+  ["pointerdown", "touchstart", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, unlockAudioOnGesture, { passive: true });
+  });
+
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundMuted = !soundMuted;
+      try { window.localStorage.setItem(CONFIG.sound.storageKey, soundMuted ? "1" : "0"); } catch {}
+      syncMuteUI();
+      if (soundMuted) {
+        stopHum();
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+        }
+      } else {
+        const ctx = ensureAudio();
+        if (ctx && masterGain) {
+          masterGain.gain.setTargetAtTime(CONFIG.sound.masterVolume, ctx.currentTime, 0.04);
+          playClockTick(35);
+        }
+      }
+    });
+  }
+  syncMuteUI();
+
+  function playClockTick(pct) {
+    const ctx = ensureAudio();
+    if (!ctx || !masterGain || soundMuted) return;
+    const now = ctx.currentTime;
+    const pitchFactor = 1 + (pct / 100) * 0.55;
+
+    // Crisp metallic tick click
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(1150 * pitchFactor, now);
+    osc.frequency.exponentialRampToValueAtTime(280, now + 0.028);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.32, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+    osc.connect(g);
+    g.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  }
+
+  function updateHum(active, pct) {
+    if (!active || soundMuted || isTabHidden || pct <= 0.5) {
+      stopHum();
+      return;
+    }
+    const ctx = ensureAudio();
+    if (!ctx || !masterGain) return;
+    const now = ctx.currentTime;
+    if (!humOsc) {
+      humOsc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      humGain = ctx.createGain();
+      humOsc.type = "sawtooth";
+      filter.type = "lowpass";
+      filter.frequency.value = 260;
+      humGain.gain.setValueAtTime(0.0001, now);
+      humOsc.connect(filter);
+      filter.connect(humGain);
+      humGain.connect(masterGain);
+      humOsc.start(now);
+    }
+    const t = Math.max(0, Math.min(1, pct / 100));
+    const freq = CONFIG.sound.humBaseHz + (CONFIG.sound.humMaxHz - CONFIG.sound.humBaseHz) * t;
+    humOsc.frequency.setTargetAtTime(freq, now, 0.06);
+    humGain.gain.setTargetAtTime(0.04 + t * 0.14, now, 0.08);
+  }
+
+  function stopHum() {
+    if (!humGain || !humOsc || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    try {
+      humGain.gain.setTargetAtTime(0.0001, now, 0.05);
+      const oldOsc = humOsc;
+      window.setTimeout(() => { try { oldOsc.stop(); oldOsc.disconnect(); } catch {} }, 220);
+    } catch {}
+    humOsc = null;
+    humGain = null;
+  }
+
+  function playStoneBoom() {
+    stopHum();
+    const ctx = ensureAudio();
+    if (!ctx || !masterGain || soundMuted) return;
+    const now = ctx.currentTime;
+
+    // Deep sub-bass stone door thud
+    const sub = ctx.createOscillator();
+    const subG = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(98, now);
+    sub.frequency.exponentialRampToValueAtTime(26, now + 0.95);
+    subG.gain.setValueAtTime(0.001, now);
+    subG.gain.linearRampToValueAtTime(0.78, now + 0.02);
+    subG.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+    sub.connect(subG);
+    subG.connect(masterGain);
+    sub.start(now);
+    sub.stop(now + 1.2);
+
+    // Lowpass stone rumble noise
+    if (noiseBuf) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(220, now);
+      lp.frequency.exponentialRampToValueAtTime(60, now + 1.1);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.001, now);
+      ng.gain.linearRampToValueAtTime(0.45, now + 0.04);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+      src.connect(lp);
+      lp.connect(ng);
+      ng.connect(masterGain);
+      src.start(now);
+      src.stop(now + 1.3);
+    }
+  }
+
+  function playSectionWhoosh() {
+    const nowMs = performance.now();
+    if (nowMs - lastWhooshMs < CONFIG.sound.whooshCooldownMs) return;
+    lastWhooshMs = nowMs;
+    const ctx = ensureAudio();
+    if (!ctx || !masterGain || !noiseBuf || soundMuted) return;
+    const now = ctx.currentTime;
+
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.value = 1.6;
+    bp.frequency.setValueAtTime(260, now);
+    bp.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+    bp.frequency.exponentialRampToValueAtTime(220, now + 0.42);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.001, now);
+    ng.gain.linearRampToValueAtTime(0.18, now + 0.12);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    src.connect(bp);
+    bp.connect(ng);
+    ng.connect(masterGain);
+    src.start(now);
+    src.stop(now + 0.48);
+  }
+
   function triggerHapticTick(pct) {
     if (!CONFIG.seal.vibrateEnabled) return;
     if (typeof navigator.vibrate !== "function") return;
@@ -329,7 +549,7 @@ const CONFIG = {
     if (step > sealState.lastVibeStep) {
       sealState.lastVibeStep = step;
       try {
-        navigator.vibrate(CONFIG.seal.vibrateDurationMs);
+        navigator.vibrate(pct > 75 ? [14, 18, 14] : [10]);
       } catch {
         // Silently ignore if blocked by browser policy
       }
@@ -364,8 +584,11 @@ const CONFIG = {
 
     if (viaSkip) {
       root.style.setProperty("--unlock-ms", `${CONFIG.seal.reducedUnlockMs}ms`);
-    } else if (CONFIG.seal.vibrateEnabled && typeof navigator.vibrate === "function") {
-      try { navigator.vibrate([18, 40, 26]); } catch {}
+    } else {
+      playStoneBoom();
+      if (CONFIG.seal.vibrateEnabled && typeof navigator.vibrate === "function") {
+        try { navigator.vibrate([30, 40, 55, 35, 90]); } catch {}
+      }
     }
 
     if (gate) gate.classList.add("is-unlocking");
@@ -538,6 +761,7 @@ const CONFIG = {
   let currentSectionCode = "00";
 
   function setActiveRuler(code) {
+    const prev = currentSectionCode;
     currentSectionCode = code;
     rulerButtons.forEach((el) => {
       const match = el.getAttribute("data-ruler") === code;
@@ -549,6 +773,9 @@ const CONFIG = {
       }
     });
     updateScrollCue();
+    if (isUnlocked && prev !== code && prev !== "00") {
+      playSectionWhoosh();
+    }
   }
 
   if ("IntersectionObserver" in window && sections.length > 0) {
@@ -1046,7 +1273,19 @@ const CONFIG = {
         sealState.lastVibeStep = Math.floor(sealState.progressPct / CONFIG.seal.vibrateStepPct);
       }
 
+      const isTurning = sealState.dragging || sealState.keyHeld;
+      updateHum(isTurning, sealState.progressPct);
+      if (isTurning && sealState.progressPct > 0) {
+        const tickGap = CONFIG.sound.tickMaxMs - (sealState.progressPct / 100) * (CONFIG.sound.tickMaxMs - CONFIG.sound.tickMinMs);
+        if (now - lastTickSoundMs >= tickGap) {
+          lastTickSoundMs = now;
+          playClockTick(sealState.progressPct);
+        }
+      }
+
       updateSealUI();
+    } else {
+      stopHum();
     }
 
     // 2. Living scene updates
@@ -1073,6 +1312,7 @@ const CONFIG = {
     isTabHidden = document.hidden;
     body.classList.toggle("is-paused", isTabHidden);
     if (isTabHidden) {
+      stopHum();
       if (mainRafId !== null) {
         window.cancelAnimationFrame(mainRafId);
         mainRafId = null;
