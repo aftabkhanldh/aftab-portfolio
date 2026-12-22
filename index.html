@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="state-locked">
-  <a class="skip-link" href="#hero">Skip to content</a>
+  <a class="skip-link" href="#hero" id="skipLink">Skip gate</a>
 
   <!-- ===== LIVING SCENE (shared continuous backdrop) ===== -->
   <div class="living-scene" id="livingScene" aria-hidden="true">
@@ -219,7 +219,37 @@
         <p class="gate-handshake" aria-live="polite" aria-atomic="true">
           HANDSHAKE: <span id="handshakePct">0%</span>
         </p>
-        <button type="button" class="gate-skip" id="gateSkip">Skip</button>
+
+        <div class="fp-wrap">
+          <div class="fp-burst" id="fpBurst" aria-hidden="true">
+            <svg class="fp-bat fb-1" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+            <svg class="fp-bat fb-2" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+            <svg class="fp-bat fb-3" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+            <svg class="fp-bat fb-4" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+            <svg class="fp-bat fb-5" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+            <svg class="fp-bat fb-6" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          </div>
+
+          <button
+            type="button"
+            class="fp-pad"
+            id="fpPad"
+            aria-label="Hold to authorize unlock animation"
+          >
+            <svg class="fp-svg" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M16 32c0-9.9 7.2-18 16-18s16 8.1 16 18"/>
+              <path d="M21 34c0-7.2 4.9-13 11-13s11 5.8 11 13c0 5.5-1.2 10.6-3.4 15"/>
+              <path d="M26 35c0-4.4 2.7-8 6-8s6 3.6 6 8c0 5.2-1.1 10-3 14"/>
+              <path d="M32 33c0 6-1.2 11.4-3.6 16.5"/>
+              <path d="M14 40c1 3.6 2.8 7 5.2 9.8"/>
+              <path d="M21 41c.8 3.2 2.1 6.4 3.8 9.2"/>
+              <path d="M47.8 38c-.4 3.9-1.5 7.5-3.2 10.8"/>
+              <path d="M20 19c3.4-2.6 7.5-4 12-4 5.4 0 10.3 2.1 13.8 5.6"/>
+            </svg>
+            <span class="fp-scanline" aria-hidden="true"></span>
+          </button>
+          <span class="fp-label">HOLD TO AUTHORIZE</span>
+        </div>
       </div>
     </div>
 

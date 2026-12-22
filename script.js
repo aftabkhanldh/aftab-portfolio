@@ -17,6 +17,7 @@ const CONFIG = {
     vibrateStepPct: 8,          // Har kitne % pe halka vibrate tick ho
     vibrateDurationMs: 12,      // Vibration kitni der ka ho
     keyFillPctPerSec: 52,       // Space / Enter hold karne pe bharne ki speed
+    fpHoldDurationMs: 3500,     // Fingerprint pad hold time (~3.5s)
     unlockDurationMs: 1150,     // 100% hone ke baad gate khulne ka animation time
     reducedUnlockMs: 280,       // Reduced-motion mode mein fast fade
     rememberInSession: true,    // Tab reload pe dobara gate na aaye (sessionStorage)
@@ -206,7 +207,9 @@ const CONFIG = {
   const dialRingInner = document.getElementById("dialRingInner");
   const dialProgress = document.getElementById("dialProgress");
   const handshakePctEl = document.getElementById("handshakePct");
-  const gateSkip = document.getElementById("gateSkip");
+  const skipLink = document.getElementById("skipLink");
+  const fpPad = document.getElementById("fpPad");
+  const fpWrap = fpPad ? fpPad.closest(".fp-wrap") : null;
   const hudLogoLink = document.getElementById("hudLogoLink");
   const hudScroll = document.getElementById("hudScroll");
   const telTime = document.getElementById("telTime");
@@ -328,7 +331,8 @@ const CONFIG = {
     pointerId: null,
     lastAngle: null,
     lastVibeStep: 0,
-    keyHeld: false
+    keyHeld: false,
+    fpHeld: false
   };
 
   function updateSealUI() {
@@ -594,6 +598,9 @@ const CONFIG = {
     isUnlocking = true;
     sealState.dragging = false;
     sealState.keyHeld = false;
+    sealState.fpHeld = false;
+    if (fpPad) fpPad.classList.remove("is-holding");
+    if (fpWrap) fpWrap.classList.remove("is-holding");
     sealState.progressPct = 100;
     updateSealUI();
     writeUnlockedSession(true);
@@ -665,6 +672,9 @@ const CONFIG = {
     sealState.lastVibeStep = 0;
     sealState.dragging = false;
     sealState.keyHeld = false;
+    sealState.fpHeld = false;
+    if (fpPad) fpPad.classList.remove("is-holding");
+    if (fpWrap) fpWrap.classList.remove("is-holding");
     parallax.targetX = 0;
     parallax.targetY = 0;
     parallax.currX = 0;
@@ -765,8 +775,48 @@ const CONFIG = {
     });
   }
 
-  if (gateSkip) {
-    gateSkip.addEventListener("click", () => completeUnlock(true));
+  if (skipLink) {
+    skipLink.addEventListener("click", (e) => {
+      if (!isUnlocked && !isUnlocking) {
+        e.preventDefault();
+        completeUnlock(true);
+      }
+    });
+  }
+
+  function setFpHolding(holding) {
+    if (isUnlocked || isUnlocking) holding = false;
+    sealState.fpHeld = holding;
+    if (fpPad) fpPad.classList.toggle("is-holding", holding);
+    if (fpWrap) fpWrap.classList.toggle("is-holding", holding);
+  }
+
+  if (fpPad) {
+    fpPad.addEventListener("contextmenu", (e) => e.preventDefault());
+    fpPad.addEventListener("pointerdown", (e) => {
+      if (isUnlocked || isUnlocking) return;
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      try { fpPad.setPointerCapture(e.pointerId); } catch {}
+      setFpHolding(true);
+    });
+    const endFpHold = () => setFpHolding(false);
+    fpPad.addEventListener("pointerup", endFpHold);
+    fpPad.addEventListener("pointercancel", endFpHold);
+    fpPad.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") endFpHold();
+    });
+    fpPad.addEventListener("keydown", (e) => {
+      if (isUnlocked || isUnlocking) return;
+      if (e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        setFpHolding(true);
+      }
+    });
+    fpPad.addEventListener("keyup", (e) => {
+      if (e.code === "Space" || e.code === "Enter") endFpHold();
+    });
+    fpPad.addEventListener("blur", endFpHold);
   }
 
   // ===== RULER + INTERSECTION OBSERVER =====
@@ -1493,6 +1543,18 @@ const CONFIG = {
         if (sealState.progressPct >= 100) {
           completeUnlock(false);
         }
+      } else if (sealState.fpHeld) {
+        const fillPerSec = 100 / (CONFIG.seal.fpHoldDurationMs / 1000);
+        const add = fillPerSec * dtSec;
+        sealState.progressPct = Math.min(100, sealState.progressPct + add);
+        const t = sealState.progressPct / 100;
+        // Seal accelerates smoothly while fingerprint pad is held
+        const spinDegPerSec = 95 + t * t * 760;
+        sealState.visualDeg += spinDegPerSec * dtSec;
+        triggerHapticTick(sealState.progressPct);
+        if (sealState.progressPct >= 100) {
+          completeUnlock(false);
+        }
       } else if (!sealState.dragging && sealState.progressPct > 0) {
         const drop = CONFIG.seal.snapBackPctPerSec * dtSec;
         sealState.progressPct = Math.max(0, sealState.progressPct - drop);
@@ -1500,7 +1562,7 @@ const CONFIG = {
         sealState.lastVibeStep = Math.floor(sealState.progressPct / CONFIG.seal.vibrateStepPct);
       }
 
-      const isTurning = sealState.dragging || sealState.keyHeld;
+      const isTurning = sealState.dragging || sealState.keyHeld || sealState.fpHeld;
       updateHum(isTurning, sealState.progressPct);
       if (isTurning && sealState.progressPct > 0) {
         const tickGap = CONFIG.sound.tickMaxMs - (sealState.progressPct / 100) * (CONFIG.sound.tickMaxMs - CONFIG.sound.tickMinMs);
