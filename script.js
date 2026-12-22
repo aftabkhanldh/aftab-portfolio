@@ -25,30 +25,31 @@ const CONFIG = {
 
   // === BATS (SVG silhouettes + perched-then-startled) ===
   bats: {
-    normalCount: 4,             // Normal phone/desktop pe ek saath active bat pool
-    lowCount: 2,                // 2GB RAM / low FPS mode mein kam bats
-    minIntervalMs: 2800,        // Agle bat ke aane ka min gap
-    maxIntervalMs: 7600,        // Agle bat ke aane ka max gap
-    minDurationMs: 4200,        // Screen cross karne ka min time (fast bat)
+    normalCount: 3,             // Normal devices pe ek saath active bat pool
+    lowCount: 1,                // Low-end / low FPS mode mein sirf 1 bat
+    minIntervalMs: 3600,        // Agle bat ke aane ka min gap
+    maxIntervalMs: 9200,        // Agle bat ke aane ka max gap
+    minDurationMs: 4400,        // Screen cross karne ka min time (fast bat)
     maxDurationMs: 8800,        // Screen cross karne ka max time (slow distant bat)
     minSizePx: 28,              // Sabse chhota door wala bat
-    maxSizePx: 74,              // Sabse bada paas wala bat
-    frontChance: 0.28,          // Kitne % bats Aftab ke aage se guzrein
+    maxSizePx: 68,              // Sabse bada paas wala bat
+    frontChance: 0.22,          // Kitne % bats Aftab ke aage se guzrein
     perchChance: 0.34,          // Kitne % chance pe bat pillar pe baith kar ude
-    perchMinWaitMs: 2600,       // Baithne ke baad udne se pehle min wait
-    perchMaxWaitMs: 5600        // Baithne ke baad udne se pehle max wait
+    perchMinWaitMs: 2800,       // Baithne ke baad udne se pehle min wait
+    perchMaxWaitMs: 6000        // Baithne ke baad udne se pehle max wait
   },
 
-  // === LIGHT BEAM DUST (canvas strictly beam ke andar) ===
+  // === LIGHT BEAM DUST (small canvas strictly beam ke andar, DPR=1) ===
   dust: {
-    normalParticles: 24,        // Normal devices pe dust particles
-    lowParticles: 10,           // Low RAM / low FPS mode mein dust particles
+    normalParticles: 14,        // Normal devices pe dust particles
+    lowParticles: 6,            // Low-end / low FPS mode mein dust particles
     minSizePx: 0.9,             // Chhota dust speck
-    maxSizePx: 2.3,             // Bada dust speck
+    maxSizePx: 2.1,             // Bada dust speck
     minSpeedY: 0.08,            // Dheeme upar/neeche behna
-    maxSpeedY: 0.24,
-    maxDriftX: 0.14,            // Halka side drift
-    maxDpr: 1.5                 // 2GB Android GPU memory bachane ke liye DPR cap
+    maxSpeedY: 0.22,
+    maxDriftX: 0.12,            // Halka side drift
+    maxDpr: 1,                  // Strict DPR cap 1 for smooth mobile GPU
+    redrawIntervalMs: 42        // ~24fps dust redraw (looks identical, huge GPU savings)
   },
 
   // === FOG & ATMOSPHERE (CSS vars yahan se sync hoti hain) ===
@@ -180,8 +181,6 @@ const CONFIG = {
   const gateSkip = document.getElementById("gateSkip");
   const hudLogoLink = document.getElementById("hudLogoLink");
   const hudScroll = document.getElementById("hudScroll");
-  const telFps = document.getElementById("telFps");
-  const telViewport = document.getElementById("telViewport");
   const telTime = document.getElementById("telTime");
   const batBackLayer = document.getElementById("batBackLayer");
   const batFrontLayer = document.getElementById("batFrontLayer");
@@ -873,17 +872,20 @@ const CONFIG = {
     });
   }
 
-  // ===== DUST PARTICLES (small canvas strictly clipped to light beam) =====
+  // ===== DUST PARTICLES (compact beam-box canvas, strict DPR=1, throttled redraw) =====
   let dustCtx = dustCanvas ? dustCanvas.getContext("2d") : null;
   let dustW = 0;
   let dustH = 0;
   let dustParticles = [];
+  let lastDustDrawMs = 0;
 
   function resizeDustCanvas() {
     if (!dustCanvas || !dustCtx) return;
-    const dpr = Math.min(CONFIG.dust.maxDpr, window.devicePixelRatio || 1);
-    dustW = window.innerWidth;
-    dustH = window.innerHeight;
+    const dpr = Math.min(CONFIG.dust.maxDpr, 1);
+    const rectW = Math.max(1, Math.round(dustCanvas.clientWidth || window.innerWidth * 0.3));
+    const rectH = Math.max(1, Math.round(dustCanvas.clientHeight || window.innerHeight * 0.7));
+    dustW = rectW;
+    dustH = rectH;
     dustCanvas.width = Math.round(dustW * dpr);
     dustCanvas.height = Math.round(dustH * dpr);
     dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -899,44 +901,54 @@ const CONFIG = {
 
   function makeDustParticle(randomY) {
     return {
-      x: Math.random() * (dustW || window.innerWidth),
-      y: randomY ? Math.random() * (dustH || window.innerHeight) : (dustH || window.innerHeight) + 10,
+      x: Math.random() * (dustW || 240),
+      y: randomY ? Math.random() * (dustH || 400) : (dustH || 400) + 8,
       r: rand(CONFIG.dust.minSizePx, CONFIG.dust.maxSizePx),
       vy: -rand(CONFIG.dust.minSpeedY, CONFIG.dust.maxSpeedY),
       vx: rand(-CONFIG.dust.maxDriftX, CONFIG.dust.maxDriftX),
-      alpha: rand(0.18, 0.56),
+      alpha: rand(0.18, 0.52),
       phase: rand(0, Math.PI * 2)
     };
   }
 
-  function stepDust(nowSec) {
-    if (!dustCtx || prefersReduced()) return;
+  function stepDust(nowMs) {
+    if (!dustCtx || prefersReduced() || dustW === 0 || dustH === 0) return;
+    const interval = isLowQuality ? CONFIG.dust.redrawIntervalMs * 2 : CONFIG.dust.redrawIntervalMs;
+    if (nowMs - lastDustDrawMs < interval) return;
+    lastDustDrawMs = nowMs;
+    const nowSec = nowMs / 1000;
+
     dustCtx.clearRect(0, 0, dustW, dustH);
     for (let i = 0; i < dustParticles.length; i++) {
       const p = dustParticles[i];
       p.x += p.vx + Math.sin(nowSec * 0.6 + p.phase) * 0.08;
-      p.y += p.vy;
-      if (p.y < -12 || p.x < -12 || p.x > dustW + 12) {
+      p.y += p.vy * 1.8;
+      if (p.y < -8 || p.x < -8 || p.x > dustW + 8) {
         dustParticles[i] = makeDustParticle(false);
         continue;
       }
+      // Soft edge fade horizontally inside the beam box (no clip-path needed)
+      const edgeFade = Math.max(0, Math.min(1, Math.min(p.x, dustW - p.x) / (dustW * 0.22)));
+      const vertFade = Math.max(0, Math.min(1, (dustH - p.y) / (dustH * 0.28)));
       const twinkle = 0.72 + Math.sin(nowSec * 1.4 + p.phase) * 0.28;
-      dustCtx.fillStyle = `rgba(216, 228, 236, ${(p.alpha * twinkle).toFixed(3)})`;
+      const a = p.alpha * twinkle * edgeFade * vertFade;
+      if (a <= 0.02) continue;
+      dustCtx.fillStyle = `rgba(216, 228, 236, ${a.toFixed(3)})`;
       dustCtx.beginPath();
       dustCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       dustCtx.fill();
     }
   }
 
-  // ===== METALLIC SHIMMER WAVE (opacity-only per-letter glint) =====
+  // ===== METALLIC SHIMMER WAVE (opacity-only, paused when Hero is offscreen) =====
   let shimmerTimer = null;
 
   function triggerShimmerWave() {
-    if (isTabHidden || !isUnlocked || prefersReduced() || heroChars.length === 0) return;
+    if (isTabHidden || !isUnlocked || !activeSections.has("01") || prefersReduced() || heroChars.length === 0) return;
     heroChars.forEach((ch, idx) => {
       ch.classList.remove("is-glint");
       window.setTimeout(() => {
-        if (!isTabHidden && isUnlocked) ch.classList.add("is-glint");
+        if (!isTabHidden && isUnlocked && activeSections.has("01")) ch.classList.add("is-glint");
       }, idx * CONFIG.shimmer.letterStaggerMs);
       window.setTimeout(() => {
         ch.classList.remove("is-glint");
@@ -954,16 +966,10 @@ const CONFIG = {
     }, wait);
   }
 
-  // ===== HONEST LIVE TELEMETRY + AUTO QUALITY SCALING =====
+  // ===== LOCAL CLOCK + INTERNAL ADAPTIVE FPS CHECK (not shown publicly) =====
   let fpsFrameCount = 0;
   let fpsWindowStart = performance.now();
   let consecutiveLowFps = 0;
-
-  function updateViewportTelemetry() {
-    if (telViewport) {
-      telViewport.textContent = `${window.innerWidth}×${window.innerHeight}`;
-    }
-  }
 
   function updateClockTelemetry() {
     if (!telTime) return;
@@ -979,11 +985,10 @@ const CONFIG = {
     const elapsed = now - fpsWindowStart;
     if (elapsed >= CONFIG.quality.fpsWindowMs) {
       const measured = Math.round((fpsFrameCount * 1000) / elapsed);
-      if (telFps) telFps.textContent = String(measured);
       fpsFrameCount = 0;
       fpsWindowStart = now;
 
-      // Auto downgrade quality if FPS stays consistently low
+      // Auto downgrade quality silently if FPS stays consistently low
       if (!isLowQuality && !prefersReduced() && measured > 0 && measured < CONFIG.quality.lowFpsThreshold) {
         consecutiveLowFps++;
         if (consecutiveLowFps >= CONFIG.quality.dropsBeforeLow) {
@@ -1036,7 +1041,7 @@ const CONFIG = {
     // 2. Living scene updates
     applyParallax();
     stepBats(dtMs);
-    stepDust(now / 1000);
+    stepDust(now);
 
     // 3. Honest FPS measurement
     sampleFps(now);
@@ -1076,7 +1081,6 @@ const CONFIG = {
   window.addEventListener("resize", () => {
     if (resizeTimer) window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
-      updateViewportTelemetry();
       resizeDustCanvas();
       updateScrollCue();
       layoutDoors();
@@ -1329,7 +1333,6 @@ const CONFIG = {
   resizeDustCanvas();
   createDustPool();
   createBatPool();
-  updateViewportTelemetry();
   updateClockTelemetry();
   window.setInterval(() => {
     if (!isTabHidden) updateClockTelemetry();
