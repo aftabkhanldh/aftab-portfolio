@@ -133,6 +133,23 @@
 
   <div class="hud-scroll" id="hudScroll" hidden aria-hidden="true">SCROLL</div>
 
+  <!-- ===== TRANSMISSION TRANSITION OVERLAY (~600ms, never blocks scroll) ===== -->
+  <div class="tx-overlay" id="txOverlay" aria-hidden="true">
+    <div class="tx-slice tx-s1"></div>
+    <div class="tx-slice tx-s2"></div>
+    <div class="tx-slice tx-s3"></div>
+    <div class="tx-slice tx-s4"></div>
+    <div class="tx-slice tx-s5"></div>
+    <div class="tx-scanline"></div>
+    <div class="tx-swarm">
+      <svg class="tx-bat tx-b1" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b2" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b3" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b4" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+      <svg class="tx-bat tx-b5" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+    </div>
+  </div>
+
   <!-- ===== SECTION 00: PRE-BOOT RITUAL GATE ===== -->
   <section class="gate" id="gate" data-section="00" aria-label="Pre-boot ritual gate">
     <div class="gate-veil" aria-hidden="true"></div>

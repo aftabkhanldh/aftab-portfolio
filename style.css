@@ -2372,8 +2372,134 @@ body.quality-low .bbo-3 {
   }
 }
 
+/* ===== TRANSMISSION TRANSITION (~600ms, never blocks scroll, transform/opacity ONLY) ===== */
+.tx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  display: none;
+  overflow: hidden;
+}
+
+.tx-overlay.is-active {
+  display: block;
+}
+
+.tx-slice {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 20.5%;
+  background: rgba(5, 8, 12, 0.78);
+  border-bottom: 1px solid rgba(176, 141, 87, 0.14);
+  transform-origin: center top;
+  transform: scaleY(0);
+  opacity: 0;
+}
+
+.tx-s1 { top: 0; }
+.tx-s2 { top: 20%; }
+.tx-s3 { top: 40%; }
+.tx-s4 { top: 60%; }
+.tx-s5 { top: 80%; }
+
+.tx-overlay.is-active .tx-slice {
+  animation: txShutter 580ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.tx-overlay.is-active .tx-s2 { animation-delay: 28ms; }
+.tx-overlay.is-active .tx-s3 { animation-delay: 56ms; }
+.tx-overlay.is-active .tx-s4 { animation-delay: 38ms; }
+.tx-overlay.is-active .tx-s5 { animation-delay: 14ms; }
+
+@keyframes txShutter {
+  0%   { transform: scaleY(0); opacity: 0; }
+  32%  { transform: scaleY(1); opacity: 0.92; }
+  58%  { transform: scaleY(1); opacity: 0.72; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+
+.tx-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(176, 141, 87, 0.35) 15%, #d7b780 50%, rgba(176, 141, 87, 0.35) 85%, transparent 100%);
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+}
+
+.tx-overlay.is-active .tx-scanline {
+  animation: txScan 560ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes txScan {
+  0%   { opacity: 0; transform: translate3d(0, 0vh, 0); }
+  14%  { opacity: 0.95; }
+  84%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(0, 100vh, 0); }
+}
+
+.tx-swarm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tx-bat {
+  position: absolute;
+  left: 0;
+  width: 68px;
+  height: 32px;
+  opacity: 0;
+  transform: translate3d(-120px, 0, 0);
+}
+
+.tx-b1 { top: 18%; width: 54px; }
+.tx-b2 { top: 36%; width: 82px; }
+.tx-b3 { top: 52%; width: 62px; }
+.tx-b4 { top: 68%; width: 48px; }
+.tx-b5 { top: 82%; width: 70px; }
+
+.tx-overlay.is-active .tx-bat {
+  animation: txBatWipe 560ms cubic-bezier(0.32, 0.08, 0.4, 1) forwards;
+}
+.tx-overlay.is-active .tx-b2 { animation-delay: 35ms; }
+.tx-overlay.is-active .tx-b3 { animation-delay: 70ms; }
+.tx-overlay.is-active .tx-b4 { animation-delay: 20ms; }
+.tx-overlay.is-active .tx-b5 { animation-delay: 55ms; }
+
+@keyframes txBatWipe {
+  0%   { opacity: 0; transform: translate3d(-16vw, 12px, 0) scale(0.9); }
+  20%  { opacity: 0.95; }
+  80%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(118vw, -22px, 0) scale(1.08); }
+}
+
+body.quality-low .tx-b3,
+body.quality-low .tx-b4,
+body.quality-low .tx-b5 {
+  display: none;
+}
+
+@keyframes txReducedFade {
+  0%   { opacity: 0; }
+  40%  { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+
 /* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
+  .tx-overlay.is-active {
+    background: var(--obsidian);
+    animation: txReducedFade 260ms ease forwards;
+  }
+  .tx-slice,
+  .tx-scanline,
+  .tx-swarm {
+    display: none !important;
+  }
   html {
     scroll-behavior: auto;
   }

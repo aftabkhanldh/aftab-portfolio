@@ -153,6 +153,14 @@ const CONFIG = {
     whooshCooldownMs: 650       // Section whoosh spam rokne ke liye
   },
 
+  // === TRANSMISSION TRANSITION (section change wipe + heading decode) ===
+  transmission: {
+    durationMs: 600,            // Wipe overlay duration (ms)
+    cooldownMs: 750,            // Jaldi scroll pe spam rokne ke liye
+    decodeDurationMs: 460,      // Heading scramble-to-real decode time
+    charset: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/•—"
+  },
+
   // === HONEST TELEMETRY ===
   telemetry: {
     clockIntervalMs: 1000       // Local clock update interval
@@ -758,6 +766,76 @@ const CONFIG = {
   const rulerButtons = Array.from(document.querySelectorAll("[data-ruler]"));
   const sections = Array.from(document.querySelectorAll("section[data-section]"));
 
+  // ===== TRANSMISSION TRANSITION & HEADING SCRAMBLE DECODE =====
+  const txOverlay = document.getElementById("txOverlay");
+  let lastTxMs = 0;
+  let txHideTimer = null;
+
+  function decodeHeading(secEl) {
+    if (!secEl || prefersReduced()) return;
+    const h = secEl.querySelector("h2");
+    if (!h) return;
+    // Skip elements already decoding
+    if (h.dataset.decoding === "1") return;
+    if (!h.dataset.origHtml) {
+      h.dataset.origHtml = h.innerHTML;
+    }
+    const origHtml = h.dataset.origHtml;
+    const plain = origHtml.replace(/<br\s*\/?>/gi, "\n");
+    const chars = CONFIG.transmission.charset;
+    const start = performance.now();
+    const dur = CONFIG.transmission.decodeDurationMs;
+    h.dataset.decoding = "1";
+
+    function step() {
+      const p = Math.min(1, (performance.now() - start) / dur);
+      if (p >= 1 || isTabHidden) {
+        h.innerHTML = origHtml;
+        h.dataset.decoding = "0";
+        return;
+      }
+      const revealCount = Math.floor(plain.length * p);
+      let out = "";
+      for (let i = 0; i < plain.length; i++) {
+        const ch = plain[i];
+        if (ch === "\n") {
+          out += "<br>";
+        } else if (ch === " " || i < revealCount) {
+          out += ch;
+        } else {
+          out += chars[(Math.floor(Math.random() * chars.length))];
+        }
+      }
+      h.innerHTML = out;
+      window.setTimeout(step, 34);
+    }
+    step();
+  }
+
+  function triggerTransmission(targetCode) {
+    if (!txOverlay || isTabHidden) return;
+    const now = performance.now();
+    if (now - lastTxMs < CONFIG.transmission.cooldownMs) return;
+    lastTxMs = now;
+
+    if (txHideTimer) window.clearTimeout(txHideTimer);
+    txOverlay.classList.remove("is-active");
+    // Flush state cleanly on next frame
+    window.requestAnimationFrame(() => {
+      txOverlay.classList.add("is-active");
+    });
+
+    const targetSec = sections.find((s) => s.getAttribute("data-section") === targetCode);
+    if (targetSec && targetCode !== "01") {
+      window.setTimeout(() => decodeHeading(targetSec), prefersReduced() ? 0 : 190);
+    }
+
+    const dur = prefersReduced() ? 280 : CONFIG.transmission.durationMs;
+    txHideTimer = window.setTimeout(() => {
+      txOverlay.classList.remove("is-active");
+    }, dur + 40);
+  }
+
   let currentSectionCode = "00";
 
   function setActiveRuler(code) {
@@ -775,6 +853,7 @@ const CONFIG = {
     updateScrollCue();
     if (isUnlocked && prev !== code && prev !== "00") {
       playSectionWhoosh();
+      triggerTransmission(code);
     }
   }
 
