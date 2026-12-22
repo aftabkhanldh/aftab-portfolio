@@ -262,7 +262,11 @@
   <!-- ===== SECTION 01: HERO ===== -->
   <main id="main">
     <section class="hero" id="hero" data-section="01" aria-label="Aftab Khan">
-      <!-- Z-layer: Giant metallic name BEHIND cutout -->
+      <!-- Subtle warm heat glow & low-count rising embers behind cutout (face never covered) -->
+      <div class="hero-heat-glow" aria-hidden="true"></div>
+      <canvas class="ember-canvas" id="emberCanvas" aria-hidden="true"></canvas>
+
+      <!-- Z-layer: Giant 3D extruded metallic name BEHIND cutout -->
       <div class="hero-name-layer" data-parallax="text">
         <h1 class="hero-name" id="heroName" aria-label="Aftab Khan">
           <span class="name-word" data-word="AFTAB" aria-hidden="true">

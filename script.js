@@ -170,6 +170,16 @@ const CONFIG = {
     wheelThreshold: 18          // Trackpad noise ignore threshold
   },
 
+  // === HERO 3D TILT & RISING EMBERS (small canvas, DPR=1) ===
+  embers: {
+    normalCount: 22,            // Normal devices pe rising embers
+    lowCount: 9,                // Low-end / low FPS mode mein embers
+    maxDpr: 1,                  // Strict DPR=1 mobile GPU cap
+    redrawIntervalMs: 33,       // ~30fps ember draw throttle
+    tiltMaxDegX: 5.5,           // Vertical 3D tilt (deg)
+    tiltMaxDegY: 6.5            // Horizontal 3D tilt (deg)
+  },
+
   // === HONEST TELEMETRY ===
   telemetry: {
     clockIntervalMs: 1000       // Local clock update interval
@@ -216,6 +226,8 @@ const CONFIG = {
   const batBackLayer = document.getElementById("batBackLayer");
   const batFrontLayer = document.getElementById("batFrontLayer");
   const dustCanvas = document.getElementById("dustCanvas");
+  const emberCanvas = document.getElementById("emberCanvas");
+  const heroNameEl = document.getElementById("heroName");
   const originBat = document.getElementById("originBat");
   const heroChars = Array.from(document.querySelectorAll("#heroName .ch"));
   const parallaxLayers = {
@@ -945,7 +957,10 @@ const CONFIG = {
     });
 
     setActiveRuler(targetCode);
-    if (targetCode === "01") resizeDustCanvas();
+    if (targetCode === "01") {
+      resizeDustCanvas();
+      resizeEmberCanvas();
+    }
   }
 
   function goToSection(targetIdx, { instant = false, triggerTx = true } = {}) {
@@ -1183,6 +1198,11 @@ const CONFIG = {
       if (parallaxLayers.text) {
         parallaxLayers.text.style.transform =
           `translate3d(${(px * CONFIG.parallax.textStrength).toFixed(2)}px, ${(py * CONFIG.parallax.textStrength * 0.6).toFixed(2)}px, 0)`;
+      }
+      if (heroNameEl) {
+        const rx = (-py * CONFIG.embers.tiltMaxDegX).toFixed(2);
+        const ry = (px * CONFIG.embers.tiltMaxDegY).toFixed(2);
+        heroNameEl.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
       }
       if (parallaxLayers.person) {
         parallaxLayers.person.style.transform =
@@ -1511,6 +1531,7 @@ const CONFIG = {
           body.classList.add("quality-low");
           createBatPool();
           createDustPool();
+          createEmberPool();
         }
       } else {
         consecutiveLowFps = 0;
@@ -1577,15 +1598,86 @@ const CONFIG = {
       stopHum();
     }
 
-    // 2. Living scene updates
+    // 2. Living scene updates (embers run ONLY while Hero 01 is visible)
     applyParallax();
     stepBats(dtMs);
     stepDust(now);
+    stepEmbers(now);
 
     // 3. Honest FPS measurement
     sampleFps(now);
 
     mainRafId = window.requestAnimationFrame(tick);
+  }
+
+  // ===== HERO RISING EMBERS & SPARKS (strict DPR=1, throttled ~30fps, Hero 01 ONLY) =====
+  let emberCtx = emberCanvas ? emberCanvas.getContext("2d") : null;
+  let emberW = 0;
+  let emberH = 0;
+  let emberPool = [];
+  let lastEmberDrawMs = 0;
+
+  function resizeEmberCanvas() {
+    if (!emberCanvas || !emberCtx) return;
+    const dpr = Math.min(CONFIG.embers.maxDpr, 1);
+    const w = Math.max(1, Math.round(emberCanvas.clientWidth || window.innerWidth));
+    const h = Math.max(1, Math.round(emberCanvas.clientHeight || window.innerHeight * 0.56));
+    emberW = w;
+    emberH = h;
+    emberCanvas.width = Math.round(emberW * dpr);
+    emberCanvas.height = Math.round(emberH * dpr);
+    emberCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeEmber(randomY) {
+    const isSpark = Math.random() > 0.72;
+    return {
+      x: (0.14 + Math.random() * 0.72) * (emberW || 360),
+      y: randomY ? Math.random() * (emberH || 300) : (emberH || 300) * (0.76 + Math.random() * 0.22),
+      r: isSpark ? rand(0.9, 1.6) : rand(1.3, 2.5),
+      vy: isSpark ? -rand(0.95, 1.75) : -rand(0.32, 0.78),
+      vx: rand(-0.28, 0.28),
+      life: randomY ? Math.random() : 0,
+      decay: isSpark ? rand(0.012, 0.024) : rand(0.005, 0.011),
+      phase: rand(0, Math.PI * 2),
+      hue: isSpark ? "#ffd18b" : (Math.random() > 0.5 ? "#e07d38" : "#b08d57")
+    };
+  }
+
+  function createEmberPool() {
+    const count = isLowQuality ? CONFIG.embers.lowCount : CONFIG.embers.normalCount;
+    emberPool = [];
+    for (let i = 0; i < count; i++) {
+      emberPool.push(makeEmber(true));
+    }
+  }
+
+  function stepEmbers(nowMs) {
+    if (!emberCtx || prefersReduced() || !isUnlocked || !activeSections.has("01")) return;
+    if (emberW === 0 || emberH === 0) return;
+    const interval = isLowQuality ? CONFIG.embers.redrawIntervalMs * 2 : CONFIG.embers.redrawIntervalMs;
+    if (nowMs - lastEmberDrawMs < interval) return;
+    lastEmberDrawMs = nowMs;
+    const t = nowMs / 1000;
+
+    emberCtx.clearRect(0, 0, emberW, emberH);
+    for (let i = 0; i < emberPool.length; i++) {
+      const e = emberPool[i];
+      e.x += e.vx + Math.sin(t * 1.9 + e.phase) * 0.3;
+      e.y += e.vy;
+      e.life += e.decay;
+      if (e.life >= 1 || e.y < -8) {
+        emberPool[i] = makeEmber(false);
+        continue;
+      }
+      const alpha = e.life < 0.15 ? e.life / 0.15 : (1 - e.life);
+      emberCtx.globalAlpha = Math.max(0, Math.min(0.9, alpha * 0.85));
+      emberCtx.fillStyle = e.hue;
+      emberCtx.beginPath();
+      emberCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+      emberCtx.fill();
+    }
+    emberCtx.globalAlpha = 1;
   }
 
   function startLoop() {
@@ -1622,6 +1714,7 @@ const CONFIG = {
     if (resizeTimer) window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       resizeDustCanvas();
+      resizeEmberCanvas();
       updateScrollCue();
       layoutDoors();
     }, 120);
@@ -2042,6 +2135,8 @@ const CONFIG = {
   buildDoors();
   resizeDustCanvas();
   createDustPool();
+  resizeEmberCanvas();
+  createEmberPool();
   createBatPool();
   updateClockTelemetry();
   window.setInterval(() => {
