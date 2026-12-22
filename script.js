@@ -79,8 +79,8 @@ const CONFIG = {
 
   // === AUTO QUALITY SCALING ===
   quality: {
-    lowMemoryGb: 2,             // <= 2GB RAM pe auto low mode
-    lowCores: 4,                // <= 4 CPU cores pe low mode check
+    lowMemoryGb: 2,             // Low memory device pe auto low mode
+    lowCores: 4,                // Kam CPU cores pe low mode check
     lowFpsThreshold: 45,        // Isse neeche FPS jaye to quality drop
     fpsWindowMs: 1000,          // Kitni der ka FPS average measure ho
     dropsBeforeLow: 3           // Kitni baar low FPS aane pe downgrade ho
@@ -535,7 +535,10 @@ const CONFIG = {
   const rulerButtons = Array.from(document.querySelectorAll("[data-ruler]"));
   const sections = Array.from(document.querySelectorAll("section[data-section]"));
 
+  let currentSectionCode = "00";
+
   function setActiveRuler(code) {
+    currentSectionCode = code;
     rulerButtons.forEach((el) => {
       const match = el.getAttribute("data-ruler") === code;
       el.classList.toggle("is-active", match);
@@ -545,6 +548,7 @@ const CONFIG = {
         el.removeAttribute("aria-current");
       }
     });
+    updateScrollCue();
   }
 
   if ("IntersectionObserver" in window && sections.length > 0) {
@@ -610,10 +614,17 @@ const CONFIG = {
     });
   }
 
-  // ===== SCROLL CUE (hidden only on gate; shown from hero onward) =====
+  // ===== SCROLL CUE (hidden on gate and on the final section) =====
+  function getLastSectionCode() {
+    const mainSections = sections.filter((s) => s.getAttribute("data-section") !== "00");
+    if (mainSections.length === 0) return "01";
+    return mainSections[mainSections.length - 1].getAttribute("data-section") || "01";
+  }
+
   function updateScrollCue() {
     if (!hudScroll) return;
-    hudScroll.hidden = !isUnlocked;
+    const onLast = currentSectionCode === getLastSectionCode();
+    hudScroll.hidden = !isUnlocked || onLast;
   }
 
   // ===== 3-LAYER PARALLAX (pointer + optional mobile gyro) =====
@@ -1144,12 +1155,30 @@ const CONFIG = {
       wrap.appendChild(img);
 
       if (door.isFrame) {
-        const urdu = document.createElement("span");
-        urdu.className = "door-urdu-live bronze-urdu";
-        urdu.setAttribute("lang", "ur");
-        urdu.setAttribute("dir", "rtl");
-        urdu.textContent = "آفتاب";
-        wrap.appendChild(urdu);
+        const portal = document.createElement("div");
+        portal.className = "ink-portal";
+        portal.setAttribute("aria-hidden", "true");
+        portal.innerHTML =
+          '<span class="ink-swirl ink-swirl-1"></span>' +
+          '<span class="ink-swirl ink-swirl-2"></span>' +
+          '<img src="assets/logo-bat.webp" width="900" height="482" alt="" class="ink-logo-bat" loading="lazy" decoding="async">' +
+          '<svg class="ink-stroke-svg" viewBox="0 0 120 76">' +
+            '<path class="ink-path-base" d="M12 44 C26 12, 48 12, 60 38 C72 64, 94 64, 108 32 C98 16, 76 18, 60 38 C44 58, 22 60, 12 44 Z"/>' +
+            '<path class="ink-path-glow" d="M12 44 C26 12, 48 12, 60 38 C72 64, 94 64, 108 32"/>' +
+          '</svg>' +
+          '<span class="ink-nib-wrap">' +
+            '<svg class="ink-nib-svg" viewBox="0 0 32 40">' +
+              '<path fill="#b08d57" d="M16 2 L27 22 L20 34 L12 34 L5 22 Z"/>' +
+              '<path fill="#7a5f38" d="M16 2 L27 22 L16 22 Z"/>' +
+              '<line x1="16" y1="2" x2="16" y2="21" stroke="#05080c" stroke-width="1.6"/>' +
+              '<circle cx="16" cy="21" r="2.2" fill="#05080c"/>' +
+              '<rect x="11" y="34" width="10" height="4" fill="#d7b780"/>' +
+            '</svg>' +
+          '</span>' +
+          '<span class="ink-page ink-page-1"></span>' +
+          '<span class="ink-page ink-page-2"></span>' +
+          '<span class="ink-page ink-page-3"></span>';
+        wrap.appendChild(portal);
       }
 
       const cap = document.createElement("div");

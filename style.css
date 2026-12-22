@@ -1,7 +1,7 @@
 /* ==========================================================================
-   AFTAB KHAN (AK) — V2.0 "2050 DARK ARCHITECT" (PART 1)
+   AFTAB KHAN (AK) — V2.0 "2050 DARK ARCHITECT"
    Palette: Obsidian / Slate / Moon / Antique Bronze / Ink
-   Performance: transform + opacity animations only (2GB-RAM Android friendly)
+   Performance: transform + opacity animations only
    ========================================================================== */
 
 :root {
@@ -1630,16 +1630,200 @@ html {
   -webkit-user-drag: none;
 }
 
-/* Live bronze Urdu text rendered inside the empty door-frame.webp opening */
-.door-urdu-live {
+/* Living Ink Portal inside empty door-frame.webp (obsidian & bronze ONLY, transform/opacity) */
+.ink-portal {
   position: absolute;
-  inset: 16% 16% 12% 16%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 14.5% 17% 6% 17%;
   z-index: 2;
-  font-size: clamp(3rem, 5.4vw, 5.2rem);
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 76% at 50% 48%, rgba(28, 22, 13, 0.94) 0%, #05080c 82%);
   pointer-events: none;
+}
+
+.ink-swirl {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ink-swirl-1 {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(176, 141, 87, 0.14) 70deg,
+    transparent 150deg,
+    rgba(122, 95, 56, 0.16) 240deg,
+    transparent 330deg
+  );
+  opacity: 0.72;
+}
+
+.ink-swirl-2 {
+  inset: -6%;
+  background: radial-gradient(
+    ellipse 55% 40% at 38% 62%,
+    rgba(176, 141, 87, 0.16) 0%,
+    transparent 70%
+  );
+  opacity: 0.6;
+}
+
+.ecosystem-section.is-in-view .ink-swirl-1 {
+  animation: inkSwirlCW 22s linear infinite;
+}
+
+.ecosystem-section.is-in-view .ink-swirl-2 {
+  animation: inkSmokeDrift 11s ease-in-out infinite alternate;
+}
+
+@keyframes inkSwirlCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes inkSmokeDrift {
+  0% { transform: translate3d(-12%, 8%, 0) scale(0.92); opacity: 0.38; }
+  100% { transform: translate3d(12%, -10%, 0) scale(1.1); opacity: 0.76; }
+}
+
+.ink-stroke-svg {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 82%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+
+.ink-path-base {
+  fill: none;
+  stroke: #7a5f38;
+  stroke-width: 1.4;
+  stroke-opacity: 0.35;
+}
+
+.ink-path-glow {
+  fill: none;
+  stroke: #d7b780;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.25;
+}
+
+.ecosystem-section.is-in-view .ink-path-glow {
+  animation: inkGlowPulse 3.6s ease-in-out infinite;
+}
+
+@keyframes inkGlowPulse {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.92; }
+}
+
+/* Fountain-pen nib gliding along the glowing loop */
+.ink-nib-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 28px;
+  margin-left: -11px;
+  margin-top: -14px;
+  transform: translate3d(0, 0, 0) rotate(24deg);
+}
+
+.ecosystem-section.is-in-view .ink-nib-wrap {
+  animation: nibWriteLoop 5.2s ease-in-out infinite;
+}
+
+@keyframes nibWriteLoop {
+  0%   { transform: translate3d(-24px, 6px, 0) rotate(28deg); }
+  25%  { transform: translate3d(0px, -14px, 0) rotate(14deg); }
+  50%  { transform: translate3d(24px, 4px, 0) rotate(32deg); }
+  75%  { transform: translate3d(0px, 16px, 0) rotate(20deg); }
+  100% { transform: translate3d(-24px, 6px, 0) rotate(28deg); }
+}
+
+.ink-nib-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Loose obsidian/bronze pages drifting out of portal */
+.ink-page {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 22px;
+  height: 28px;
+  margin-left: -11px;
+  margin-top: -14px;
+  border: 1px solid rgba(176, 141, 87, 0.56);
+  background: linear-gradient(160deg, rgba(20, 18, 14, 0.92), rgba(5, 8, 12, 0.95));
+  opacity: 0;
+}
+
+.ink-page::before,
+.ink-page::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 1px;
+  background: rgba(176, 141, 87, 0.42);
+}
+
+.ink-page::before { top: 8px; }
+.ink-page::after { top: 14px; right: 7px; }
+
+.ecosystem-section.is-in-view .ink-page-1 {
+  animation: pageDriftLeft 6.4s ease-out infinite;
+}
+.ecosystem-section.is-in-view .ink-page-2 {
+  animation: pageDriftRight 7.2s ease-out infinite 2.1s;
+}
+.ecosystem-section.is-in-view .ink-page-3 {
+  animation: pageDriftUp 8s ease-out infinite 4s;
+}
+
+@keyframes pageDriftLeft {
+  0%   { opacity: 0; transform: translate3d(0, 8px, 0) rotate(-6deg) scale(0.45); }
+  22%  { opacity: 0.78; }
+  85%  { opacity: 0.3; }
+  100% { opacity: 0; transform: translate3d(-44px, -58px, 0) rotate(-32deg) scale(0.88); }
+}
+
+@keyframes pageDriftRight {
+  0%   { opacity: 0; transform: translate3d(0, 10px, 0) rotate(8deg) scale(0.42); }
+  24%  { opacity: 0.74; }
+  86%  { opacity: 0.25; }
+  100% { opacity: 0; transform: translate3d(42px, -50px, 0) rotate(28deg) scale(0.85); }
+}
+
+@keyframes pageDriftUp {
+  0%   { opacity: 0; transform: translate3d(0, 14px, 0) rotate(2deg) scale(0.38); }
+  25%  { opacity: 0.65; }
+  88%  { opacity: 0.2; }
+  100% { opacity: 0; transform: translate3d(6px, -68px, 0) rotate(-14deg) scale(0.76); }
+}
+
+/* AK bronze bat logo emerging softly on focus */
+.ink-logo-bat {
+  position: absolute;
+  left: 50%;
+  top: 24%;
+  width: 58%;
+  height: auto;
+  opacity: 0;
+  transform: translate3d(-50%, 10px, 0) scale(0.72);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+.door-card.is-focused .ink-logo-bat {
+  opacity: 0.9;
+  transform: translate3d(-50%, 0, 0) scale(1);
 }
 
 .door-caption {
@@ -1808,8 +1992,18 @@ html {
     width: clamp(146px, 41vw, 198px);
   }
 
-  .door-urdu-live {
-    font-size: clamp(1.9rem, 8vw, 2.9rem);
+  .ink-nib-wrap {
+    width: 16px;
+    height: 20px;
+    margin-left: -8px;
+    margin-top: -10px;
+  }
+
+  .ink-page {
+    width: 15px;
+    height: 20px;
+    margin-left: -7.5px;
+    margin-top: -10px;
   }
 
   .ecosystem-controls {
@@ -2167,6 +2361,13 @@ body.quality-low .bbo-3 {
   .orbit-section.is-in-view .orbit-sphere-float,
   .orbit-section.is-in-view .orbit-sphere-img,
   .orbit-section.is-in-view .orbit-sphere-shadow,
+  .ecosystem-section.is-in-view .ink-swirl-1,
+  .ecosystem-section.is-in-view .ink-swirl-2,
+  .ecosystem-section.is-in-view .ink-path-glow,
+  .ecosystem-section.is-in-view .ink-nib-wrap,
+  .ecosystem-section.is-in-view .ink-page-1,
+  .ecosystem-section.is-in-view .ink-page-2,
+  .ecosystem-section.is-in-view .ink-page-3,
   .ch.is-glint::after {
     animation: none !important;
   }
