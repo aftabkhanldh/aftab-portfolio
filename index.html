@@ -19,8 +19,7 @@
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2305080c'/%3E%3Crect x='2' y='2' width='60' height='60' rx='8' fill='none' stroke='%23b08d57' stroke-opacity='0.6' stroke-width='1.5'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Georgia,serif' font-weight='700' text-anchor='middle' fill='%23b08d57'%3EAK%3C/text%3E%3C/svg%3E">
 
-  <link rel="preload" as="image" href="assets/bg-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/bg-desktop.webp" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/vault-door.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/seal.webp" fetchpriority="high">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,8 +42,7 @@
           height="1080"
           alt=""
           class="scene-bg-img"
-          decoding="sync"
-          fetchpriority="high"
+          decoding="async"
         >
       </picture>
     </div>
@@ -101,7 +99,7 @@
   </header>
 
   <nav class="hud-ruler" id="hudRuler" aria-label="Section index">
-    <button type="button" class="ruler-tick is-active" data-ruler="00" aria-label="Section 00: Replay pre-boot ritual">
+    <button type="button" class="ruler-tick is-active" data-ruler="00" aria-label="Section 00: Vault gate">
       <span class="ruler-num">00</span>
       <span class="ruler-mark" aria-hidden="true"></span>
     </button>
@@ -162,30 +160,69 @@
     </div>
   </div>
 
-  <!-- ===== SECTION 00: PRE-BOOT RITUAL GATE ===== -->
-  <section class="gate" id="gate" data-section="00" aria-label="Pre-boot ritual gate">
+  <!-- ===== SECTION 00: SCI-FI VAULT PRE-BOOT GATE ===== -->
+  <section class="gate" id="gate" data-section="00" aria-label="Pre-boot ritual vault gate">
+    <div class="vault-door-frame" aria-hidden="true">
+      <div class="vault-half vault-left">
+        <img
+          src="assets/vault-door.webp"
+          width="1080"
+          height="1920"
+          alt=""
+          class="vault-door-img vault-door-img-left"
+          draggable="false"
+          decoding="sync"
+          fetchpriority="high"
+        >
+      </div>
+      <div class="vault-half vault-right">
+        <img
+          src="assets/vault-door.webp"
+          width="1080"
+          height="1920"
+          alt=""
+          class="vault-door-img vault-door-img-right"
+          draggable="false"
+          decoding="sync"
+          fetchpriority="high"
+        >
+      </div>
+    </div>
+
     <div class="gate-veil" aria-hidden="true"></div>
+    <div class="gate-seam-glow" aria-hidden="true"></div>
     <div class="gate-fog gate-fog-left" aria-hidden="true"></div>
     <div class="gate-fog gate-fog-right" aria-hidden="true"></div>
     <div class="gate-flare" aria-hidden="true"></div>
 
-    <div class="gate-inner">
+    <div class="gate-eyebrow">
+      <p class="meta-primary">PRE-BOOT RITUAL // AFTAB KHAN</p>
+    </div>
+
+    <!-- Locked precisely onto vault-door recess center (49.8% x, 50.3% y) -->
+    <div class="vault-center-rig" id="vaultCenterRig">
+      <div class="vault-ring-wrap" aria-hidden="true">
+        <div class="vault-ring-rotor" id="vaultRingRotor">
+          <img
+            src="assets/vault-ring.webp"
+            width="900"
+            height="899"
+            alt=""
+            class="vault-ring-img"
+            draggable="false"
+            decoding="async"
+          >
+        </div>
+      </div>
+
       <div class="seal-stage" id="sealStage">
-        <!-- Outer bronze hairline tick rings strictly outside seal edge (never touches Urdu text) -->
+        <!-- Minimal bronze progress arc hugging strictly outside Urdu text edge -->
         <svg class="seal-dial-svg" id="sealDialSvg" viewBox="0 0 600 600" aria-hidden="true">
-          <g class="dial-ring dial-ring-outer" id="dialRingOuter"></g>
-          <g class="dial-ring dial-ring-inner" id="dialRingInner"></g>
-          <g class="dial-crosshairs">
-            <line x1="300" y1="12" x2="300" y2="54"/>
-            <line x1="300" y1="546" x2="300" y2="588"/>
-            <line x1="12" y1="300" x2="54" y2="300"/>
-            <line x1="546" y1="300" x2="588" y2="300"/>
-          </g>
           <circle class="dial-track" cx="300" cy="300" r="248"></circle>
           <circle class="dial-progress" id="dialProgress" cx="300" cy="300" r="248"></circle>
         </svg>
 
-        <!-- Inner bronze aperture glow strictly inside the open center hole (r <= 11% of seal) -->
+        <!-- Inner bronze aperture glow strictly inside the open center hole -->
         <div class="seal-iris-pulse" aria-hidden="true"></div>
 
         <button
@@ -213,49 +250,46 @@
           </span>
         </button>
       </div>
-
-      <div class="gate-prompt">
-        <p class="gate-instruction">[ HOLD &amp; ROTATE SEAL TO UNLOCK HOME ]</p>
-        <p class="gate-handshake" aria-live="polite" aria-atomic="true">
-          HANDSHAKE: <span id="handshakePct">0%</span>
-        </p>
-
-        <div class="fp-wrap">
-          <div class="fp-burst" id="fpBurst" aria-hidden="true">
-            <svg class="fp-bat fb-1" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
-            <svg class="fp-bat fb-2" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
-            <svg class="fp-bat fb-3" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
-            <svg class="fp-bat fb-4" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
-            <svg class="fp-bat fb-5" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
-            <svg class="fp-bat fb-6" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
-          </div>
-
-          <button
-            type="button"
-            class="fp-pad"
-            id="fpPad"
-            aria-label="Hold to authorize unlock animation"
-          >
-            <svg class="fp-svg" viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M16 32c0-9.9 7.2-18 16-18s16 8.1 16 18"/>
-              <path d="M21 34c0-7.2 4.9-13 11-13s11 5.8 11 13c0 5.5-1.2 10.6-3.4 15"/>
-              <path d="M26 35c0-4.4 2.7-8 6-8s6 3.6 6 8c0 5.2-1.1 10-3 14"/>
-              <path d="M32 33c0 6-1.2 11.4-3.6 16.5"/>
-              <path d="M14 40c1 3.6 2.8 7 5.2 9.8"/>
-              <path d="M21 41c.8 3.2 2.1 6.4 3.8 9.2"/>
-              <path d="M47.8 38c-.4 3.9-1.5 7.5-3.2 10.8"/>
-              <path d="M20 19c3.4-2.6 7.5-4 12-4 5.4 0 10.3 2.1 13.8 5.6"/>
-            </svg>
-            <span class="fp-scanline" aria-hidden="true"></span>
-          </button>
-          <span class="fp-label">HOLD TO AUTHORIZE</span>
-        </div>
-      </div>
     </div>
 
-    <div class="gate-meta">
-      <p class="meta-primary">PRE-BOOT RITUAL // AFTAB KHAN</p>
-      <p class="meta-secondary">MY LIFE — MY RULE</p>
+    <div class="gate-prompt">
+      <p class="gate-handshake" aria-live="polite" aria-atomic="true">
+        HANDSHAKE: <span id="handshakePct">0%</span>
+      </p>
+      <p class="gate-instruction">[ HOLD &amp; ROTATE SEAL TO UNLOCK HOME ]</p>
+
+      <div class="fp-wrap">
+        <div class="fp-burst" id="fpBurst" aria-hidden="true">
+          <svg class="fp-bat fb-1" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-2" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-3" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-4" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-5" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+          <svg class="fp-bat fb-6" viewBox="0 0 120 56"><path fill="#030507" d="M58 28 C48 16, 36 8, 22 4 C20 14, 15 20, 4 19 C11 26, 13 33, 12 40 C22 33, 30 35, 36 44 C41 35, 49 34, 58 34 Z M62 28 C72 16, 84 8, 98 4 C100 14, 105 20, 116 19 C109 26, 107 33, 108 40 C98 33, 90 35, 84 44 C79 35, 71 34, 62 34 Z M60 19 L57 14 L56 20 C54 22, 54 26, 55 30 L60 40 L65 30 C66 26, 66 22, 64 20 L63 14 Z"/></svg>
+        </div>
+
+        <button
+          type="button"
+          class="fp-pad"
+          id="fpPad"
+          aria-label="Hold to authorize unlock animation"
+        >
+          <svg class="fp-svg" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 32c0-9.9 7.2-18 16-18s16 8.1 16 18"/>
+            <path d="M21 34c0-7.2 4.9-13 11-13s11 5.8 11 13c0 5.5-1.2 10.6-3.4 15"/>
+            <path d="M26 35c0-4.4 2.7-8 6-8s6 3.6 6 8c0 5.2-1.1 10-3 14"/>
+            <path d="M32 33c0 6-1.2 11.4-3.6 16.5"/>
+            <path d="M14 40c1 3.6 2.8 7 5.2 9.8"/>
+            <path d="M21 41c.8 3.2 2.1 6.4 3.8 9.2"/>
+            <path d="M47.8 38c-.4 3.9-1.5 7.5-3.2 10.8"/>
+            <path d="M20 19c3.4-2.6 7.5-4 12-4 5.4 0 10.3 2.1 13.8 5.6"/>
+          </svg>
+          <span class="fp-scanline" aria-hidden="true"></span>
+        </button>
+        <span class="fp-label">HOLD TO AUTHORIZE</span>
+      </div>
+
+      <p class="meta-secondary gate-motto">MY LIFE — MY RULE</p>
     </div>
   </section>
 

@@ -5,7 +5,7 @@
    ========================================================================== */
 
 const CONFIG = {
-  // === GATE / SEAL ("Pre-boot ritual") ===
+  // === GATE / SCI-FI VAULT ("Pre-boot ritual" — har fresh load/refresh pe aaye) ===
   seal: {
     turnsToUnlock: 1.5,         // Unlock ke liye kitne poore gol chakkar chahiye (1.5 = 540 deg)
     dragSensitivity: 0.84,      // Halka wazan/resistance (chhota = bhari feel)
@@ -13,15 +13,14 @@ const CONFIG = {
     deadzonePx: 14,             // Seal ke bilkul center ke paas jump rokne ke liye
     snapBackPctPerSec: 16,      // Jaldi chhodne par kitni speed se wapas 0% aaye
     idleSpinDegPerSec: 4.5,     // Idle halat mein seal kitni dheeme ghoome
+    ringCounterRatio: 0.72,     // Vault ring seal ke opposite kitna ghoome
     vibrateEnabled: true,       // Mobile support ho to halke haptics
     vibrateStepPct: 8,          // Har kitne % pe halka vibrate tick ho
     vibrateDurationMs: 12,      // Vibration kitni der ka ho
     keyFillPctPerSec: 52,       // Space / Enter hold karne pe bharne ki speed
     fpHoldDurationMs: 3500,     // Fingerprint pad hold time (~3.5s)
-    unlockDurationMs: 1150,     // 100% hone ke baad gate khulne ka animation time
-    reducedUnlockMs: 280,       // Reduced-motion mode mein fast fade
-    rememberInSession: true,    // Tab reload pe dobara gate na aaye (sessionStorage)
-    storageKey: "ak_v2_gate_unlocked"
+    unlockDurationMs: 1350,     // Clank + ring release + vault slide ka time
+    reducedUnlockMs: 280        // Reduced-motion mode mein fast fade
   },
 
   // === BATS (SVG silhouettes + perched-then-startled) ===
@@ -209,15 +208,14 @@ const CONFIG = {
 
   // DOM references
   const body = document.body;
-  const gate = document.getElementById("gate");
+  let gate = document.getElementById("gate");
+  const vaultRingRotor = document.getElementById("vaultRingRotor");
   const sealStage = document.getElementById("sealStage");
   const sealControl = document.getElementById("sealControl");
   const sealRotor = document.getElementById("sealRotor");
-  const dialRingOuter = document.getElementById("dialRingOuter");
-  const dialRingInner = document.getElementById("dialRingInner");
   const dialProgress = document.getElementById("dialProgress");
   const handshakePctEl = document.getElementById("handshakePct");
-  const skipLink = document.getElementById("skipLink");
+  let skipLink = document.getElementById("skipLink");
   const fpPad = document.getElementById("fpPad");
   const fpWrap = fpPad ? fpPad.closest(".fp-wrap") : null;
   const hudLogoLink = document.getElementById("hudLogoLink");
@@ -252,6 +250,9 @@ const CONFIG = {
   let mainRafId = null;
   let lastFrameTime = performance.now();
 
+  // Purge any stale legacy unlock flag so gate shows on every fresh load/refresh
+  try { window.sessionStorage.removeItem("ak_v2_gate_unlocked"); } catch {}
+
   if (isLowQuality) {
     body.classList.add("quality-low");
   }
@@ -265,66 +266,6 @@ const CONFIG = {
     return false;
   }
 
-  // ===== SAFE SESSION STORAGE =====
-  function readUnlockedSession() {
-    if (!CONFIG.seal.rememberInSession) return false;
-    try {
-      return window.sessionStorage.getItem(CONFIG.seal.storageKey) === "1";
-    } catch {
-      return false;
-    }
-  }
-
-  function writeUnlockedSession(val) {
-    if (!CONFIG.seal.rememberInSession) return;
-    try {
-      if (val) {
-        window.sessionStorage.setItem(CONFIG.seal.storageKey, "1");
-      } else {
-        window.sessionStorage.removeItem(CONFIG.seal.storageKey);
-      }
-    } catch {
-      // Storage blocked or private mode — gracefully ignore
-    }
-  }
-
-  // ===== BUILD OUTER BRONZE SVG TICK RINGS (strictly outside seal edge!) =====
-  // seal.webp radius inside 140% viewBox(600) is 214.3 — all ticks live at r >= 224
-  function buildBronzeDialRings() {
-    const SVG_NS = "http://www.w3.org/2000/svg";
-    const cx = 300;
-    const cy = 300;
-
-    function addTick(parent, angleDeg, r1, r2, width, opacity) {
-      const rad = (angleDeg * Math.PI) / 180;
-      const line = document.createElementNS(SVG_NS, "line");
-      line.setAttribute("x1", (cx + Math.cos(rad) * r1).toFixed(2));
-      line.setAttribute("y1", (cy + Math.sin(rad) * r1).toFixed(2));
-      line.setAttribute("x2", (cx + Math.cos(rad) * r2).toFixed(2));
-      line.setAttribute("y2", (cy + Math.sin(rad) * r2).toFixed(2));
-      line.setAttribute("stroke-width", width);
-      line.setAttribute("stroke-opacity", opacity);
-      parent.appendChild(line);
-    }
-
-    if (dialRingOuter) {
-      for (let i = 0; i < 120; i++) {
-        const major = i % 10 === 0;
-        const mid = i % 5 === 0;
-        const len = major ? 16 : mid ? 10 : 6;
-        addTick(dialRingOuter, i * 3, 262, 262 + len, major ? "1.6" : "0.9", major ? "0.95" : "0.52");
-      }
-    }
-
-    if (dialRingInner) {
-      for (let i = 0; i < 72; i++) {
-        const major = i % 6 === 0;
-        const len = major ? 11 : 5;
-        addTick(dialRingInner, i * 5, 226, 226 + len, major ? "1.35" : "0.85", major ? "0.82" : "0.42");
-      }
-    }
-  }
-
   // ===== PROGRESS RING SETUP =====
   const RING_RADIUS = 248;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -333,12 +274,13 @@ const CONFIG = {
     dialProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
   }
 
-  // ===== SEAL INTERACTION STATE & PHYSICS =====
+  // ===== SEAL & VAULT WHEEL INTERACTION STATE =====
   const totalRadToUnlock = CONFIG.seal.turnsToUnlock * Math.PI * 2;
   const sealState = {
     progressPct: 0,       // 0..100
     visualDeg: 0,         // Current physical rotation shown on seal
     idleDeg: 0,           // Slow ambient drift
+    ringDeg: 0,           // Opposite vault-ring rotation
     dragging: false,
     pointerId: null,
     lastAngle: null,
@@ -363,6 +305,11 @@ const CONFIG = {
       const scale = sealState.dragging ? 1.022 : 1;
       const totalDeg = sealState.idleDeg + sealState.visualDeg;
       sealRotor.style.transform = `rotate(${totalDeg.toFixed(2)}deg) scale(${scale})`;
+    }
+    // Vault ring counter-rotates opposite to the seal
+    sealState.ringDeg = -(sealState.idleDeg * 0.55 + sealState.visualDeg * CONFIG.seal.ringCounterRatio);
+    if (vaultRingRotor && !isUnlocking) {
+      vaultRingRotor.style.transform = `rotate(${sealState.ringDeg.toFixed(2)}deg) scale(1)`;
     }
   }
 
@@ -513,37 +460,59 @@ const CONFIG = {
     if (!ctx || !masterGain || soundMuted) return;
     const now = ctx.currentTime;
 
-    // Deep sub-bass stone door thud
+    // 1. Heavy metallic bolt-release clank (short dual inharmonic ping)
+    [420, 635].forEach((freq, i) => {
+      const clank = ctx.createOscillator();
+      const cg = ctx.createGain();
+      clank.type = i === 0 ? "square" : "triangle";
+      clank.frequency.setValueAtTime(freq, now);
+      clank.frequency.exponentialRampToValueAtTime(freq * 0.42, now + 0.14);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = freq * 1.4;
+      bp.Q.value = 3.2;
+      cg.gain.setValueAtTime(0.001, now);
+      cg.gain.linearRampToValueAtTime(i === 0 ? 0.36 : 0.24, now + 0.006);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      clank.connect(bp);
+      bp.connect(cg);
+      cg.connect(masterGain);
+      clank.start(now);
+      clank.stop(now + 0.22);
+    });
+
+    // 2. Deep sub-bass vault door boom slightly after clank
+    const boomAt = now + 0.08;
     const sub = ctx.createOscillator();
     const subG = ctx.createGain();
     sub.type = "sine";
-    sub.frequency.setValueAtTime(98, now);
-    sub.frequency.exponentialRampToValueAtTime(26, now + 0.95);
-    subG.gain.setValueAtTime(0.001, now);
-    subG.gain.linearRampToValueAtTime(0.78, now + 0.02);
-    subG.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+    sub.frequency.setValueAtTime(104, boomAt);
+    sub.frequency.exponentialRampToValueAtTime(24, boomAt + 1.05);
+    subG.gain.setValueAtTime(0.001, boomAt);
+    subG.gain.linearRampToValueAtTime(0.84, boomAt + 0.025);
+    subG.gain.exponentialRampToValueAtTime(0.001, boomAt + 1.25);
     sub.connect(subG);
     subG.connect(masterGain);
-    sub.start(now);
-    sub.stop(now + 1.2);
+    sub.start(boomAt);
+    sub.stop(boomAt + 1.3);
 
-    // Lowpass stone rumble noise
+    // 3. Heavy stone/steel slide rumble noise
     if (noiseBuf) {
       const src = ctx.createBufferSource();
       src.buffer = noiseBuf;
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.setValueAtTime(220, now);
-      lp.frequency.exponentialRampToValueAtTime(60, now + 1.1);
+      lp.frequency.setValueAtTime(260, boomAt);
+      lp.frequency.exponentialRampToValueAtTime(56, boomAt + 1.2);
       const ng = ctx.createGain();
-      ng.gain.setValueAtTime(0.001, now);
-      ng.gain.linearRampToValueAtTime(0.45, now + 0.04);
-      ng.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+      ng.gain.setValueAtTime(0.001, boomAt);
+      ng.gain.linearRampToValueAtTime(0.48, boomAt + 0.06);
+      ng.gain.exponentialRampToValueAtTime(0.001, boomAt + 1.32);
       src.connect(lp);
       lp.connect(ng);
       ng.connect(masterGain);
-      src.start(now);
-      src.stop(now + 1.3);
+      src.start(boomAt);
+      src.stop(boomAt + 1.35);
     }
   }
 
@@ -605,6 +574,25 @@ const CONFIG = {
     return delta;
   }
 
+  function lockOutGatePermanently() {
+    if (gate) {
+      gate.remove();
+      gate = null;
+    }
+    if (skipLink) {
+      skipLink.remove();
+      skipLink = null;
+    }
+    const zeroBtn = rulerButtons.find((el) => el.getAttribute("data-ruler") === "00");
+    if (zeroBtn) {
+      zeroBtn.disabled = true;
+      zeroBtn.setAttribute("aria-disabled", "true");
+      zeroBtn.removeAttribute("aria-current");
+      zeroBtn.classList.remove("is-active");
+      zeroBtn.classList.add("is-dim", "is-spent");
+    }
+  }
+
   function completeUnlock(viaSkip = false) {
     if (isUnlocked || isUnlocking) return;
     isUnlocking = true;
@@ -615,7 +603,10 @@ const CONFIG = {
     if (fpWrap) fpWrap.classList.remove("is-holding");
     sealState.progressPct = 100;
     updateSealUI();
-    writeUnlockedSession(true);
+
+    if (vaultRingRotor) {
+      vaultRingRotor.style.setProperty("--ring-end-deg", `${sealState.ringDeg.toFixed(2)}deg`);
+    }
 
     if (viaSkip) {
       root.style.setProperty("--unlock-ms", `${CONFIG.seal.reducedUnlockMs}ms`);
@@ -626,6 +617,9 @@ const CONFIG = {
       }
     }
 
+    // Prepare Hero 01 behind the vault doors before halves slide apart
+    revealHeroState(false);
+
     if (gate) gate.classList.add("is-unlocking");
     setActiveRuler("01");
 
@@ -634,22 +628,9 @@ const CONFIG = {
       : CONFIG.seal.unlockDurationMs;
 
     window.setTimeout(() => {
-      revealHeroState(false);
-    }, Math.round(waitMs * 0.45));
-
-    window.setTimeout(() => {
-      if (gate) {
-        gate.classList.remove("is-unlocking");
-        gate.classList.add("is-hidden");
-        gate.setAttribute("aria-hidden", "true");
-      }
+      lockOutGatePermanently();
       isUnlocking = false;
       updateScrollCue();
-      // Reset CSS duration token back to normal for future replay
-      root.style.setProperty(
-        "--unlock-ms",
-        `${prefersReduced() ? CONFIG.seal.reducedUnlockMs : CONFIG.seal.unlockDurationMs}ms`
-      );
     }, waitMs);
   }
 
@@ -667,48 +648,12 @@ const CONFIG = {
       }
     });
 
-    if (instant && gate) {
-      gate.classList.add("is-hidden");
-      gate.setAttribute("aria-hidden", "true");
+    if (instant) {
+      lockOutGatePermanently();
     }
 
     goToSection(0, { instant: true, triggerTx: false });
     scheduleShimmerWave(true);
-  }
-
-  function replayGate() {
-    if (isUnlocking) return;
-    isUnlocked = false;
-    sealState.progressPct = 0;
-    sealState.visualDeg = 0;
-    sealState.lastVibeStep = 0;
-    sealState.dragging = false;
-    sealState.keyHeld = false;
-    sealState.fpHeld = false;
-    if (fpPad) fpPad.classList.remove("is-holding");
-    if (fpWrap) fpWrap.classList.remove("is-holding");
-    parallax.targetX = 0;
-    parallax.targetY = 0;
-    parallax.currX = 0;
-    parallax.currY = 0;
-    if (sealStage) sealStage.style.transform = "translate3d(0, 0, 0)";
-    writeUnlockedSession(false);
-
-    heroChars.forEach((ch) => {
-      ch.style.transitionDelay = "0s";
-      ch.classList.remove("is-glint");
-    });
-
-    body.classList.remove("state-unlocked");
-    body.classList.add("state-locked");
-    if (gate) {
-      gate.classList.remove("is-hidden", "is-unlocking");
-      gate.removeAttribute("aria-hidden");
-    }
-    updateSealUI();
-    setActiveRuler("00");
-    updateScrollCue();
-    if (sealControl) sealControl.focus({ preventScroll: true });
   }
 
   // Pointer events (touch + mouse unified)
@@ -1015,12 +960,12 @@ const CONFIG = {
     return sc.scrollTop > 2;
   }
 
-  // Ruler taps jump directly (00 replays gate)
+  // Ruler taps jump directly across 01-09 (00 never returns to gate)
   rulerButtons.forEach((btn) => {
     const code = btn.getAttribute("data-ruler");
     if (code === "00") {
-      btn.addEventListener("click", () => {
-        if (isUnlocked) replayGate();
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
       });
       return;
     }
@@ -1209,11 +1154,6 @@ const CONFIG = {
           `translate3d(${(px * CONFIG.parallax.personStrength).toFixed(2)}px, ${(py * CONFIG.parallax.personStrength * 0.35).toFixed(2)}px, 0)`;
       }
     }
-    if (sealStage && !isUnlocked && !isUnlocking) {
-      sealStage.style.transform =
-        `translate3d(${(px * 9).toFixed(2)}px, ${(py * 7).toFixed(2)}px, 0)`;
-    }
-
     // Part 2 cutout parallax only when section is on-screen (cached refs, zero DOM query per frame)
     if (isUnlocked) {
       if (activeSections.has("02") && parallaxItems.origin) {
@@ -2131,7 +2071,6 @@ const CONFIG = {
   }
 
   // ===== BOOT =====
-  buildBronzeDialRings();
   buildDoors();
   resizeDustCanvas();
   createDustPool();
@@ -2143,12 +2082,9 @@ const CONFIG = {
     if (!isTabHidden) updateClockTelemetry();
   }, CONFIG.telemetry.clockIntervalMs);
 
-  if (readUnlockedSession()) {
-    revealHeroState(true);
-  } else {
-    setActiveRuler("00");
-    updateSealUI();
-  }
+  // Always present the vault gate on every fresh load/refresh
+  setActiveRuler("00");
+  updateSealUI();
 
   updateScrollCue();
   startLoop();
