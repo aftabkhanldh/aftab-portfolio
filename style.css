@@ -3151,12 +3151,22 @@ body.quality-low .bbo-3 {
     height: min(68dvh, 456px);
   }
   .hero-urdu {
-    bottom: calc(44px + var(--safe-b));
+    bottom: calc(56px + var(--safe-b));
     right: 26px;
-    font-size: 2.05rem;
+    font-size: 2rem;
   }
   .hero-meta {
     bottom: calc(12px + var(--safe-b));
+    max-width: calc(100vw - 108px);
+  }
+  .meta-primary {
+    font-size: 0.48rem;
+    letter-spacing: 0.08em;
+    line-height: 1.38;
+  }
+  .meta-secondary {
+    font-size: 0.48rem;
+    letter-spacing: 0.13em;
   }
   .origin-layout {
     gap: 10px;
@@ -3292,38 +3302,75 @@ body.quality-low .bbo-3 {
     padding: 10px 12px;
     font-size: 0.64rem;
   }
+  .signal-section {
+    padding-top: 60px;
+    padding-bottom: calc(14px + var(--safe-b));
+  }
   .signal-inner {
-    gap: 14px;
-  }
-  .signal-layout {
-    gap: 12px;
-  }
-  .signal-left {
-    gap: 8px;
-  }
-  .signal-heading {
-    font-size: 2.5rem;
-  }
-  .signal-link-row {
-    padding: 6px 0;
-  }
-  .sl-val {
-    font-size: 0.7rem;
-  }
-  .signal-form {
-    padding: 12px;
     gap: 10px;
   }
-  .sig-field textarea {
-    min-height: 62px;
-    padding: 6px 8px;
+  .signal-layout {
+    gap: 10px;
+  }
+  .signal-left {
+    gap: 5px;
+  }
+  .signal-heading {
+    font-size: 1.95rem;
+    line-height: 0.9;
+  }
+  .signal-link-row {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .sl-lbl {
+    font-size: 0.5rem;
+    flex-shrink: 0;
+  }
+  .sl-val {
+    font-size: 0.62rem;
+    text-align: right;
+  }
+  .signal-form {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .sig-field {
+    gap: 2px;
+  }
+  .sig-field label {
+    font-size: 0.56rem;
   }
   .sig-field input {
-    padding: 6px 8px;
+    padding: 4px 6px;
+  }
+  .sig-field textarea {
+    height: 52px;
+    min-height: 52px;
+    padding: 4px 6px;
+    resize: none;
+  }
+  .arch-btn.sig-submit {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 0.62rem;
+  }
+  .sig-note {
+    font-size: 0.54rem;
+    line-height: 1.25;
   }
   .site-footer {
-    padding-top: 8px;
-    font-size: 0.54rem;
+    padding-top: 6px;
+    gap: 4px 8px;
+    font-size: 0.49rem;
+    letter-spacing: 0.09em;
+  }
+  .footer-urdu {
+    font-size: 0.95rem;
+    line-height: 1;
   }
 }
 
