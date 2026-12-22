@@ -1675,6 +1675,158 @@ const CONFIG = {
   const orbitDoor = CONFIG.ecosystem.doors.find((d) => d.id === "orbit");
   if (orbitLink && orbitDoor) orbitLink.href = orbitDoor.href;
 
+  // ===== SECTION 07: MIND GLASS LENS FOCUS =====
+  const mindThemes = Array.from(document.querySelectorAll(".mind-theme"));
+  const mindLens = document.getElementById("mindLens");
+
+  function setMindFocus(idx) {
+    mindThemes.forEach((el, i) => {
+      el.classList.toggle("is-focus", i === idx);
+    });
+    if (mindLens) {
+      const yOffsets = [-56, 0, 56];
+      const y = yOffsets[idx] || 0;
+      mindLens.style.transform = `translate3d(-50%, calc(-50% + ${y}px), 0)`;
+    }
+  }
+
+  mindThemes.forEach((el, idx) => {
+    el.addEventListener("pointerenter", () => setMindFocus(idx));
+    el.addEventListener("focus", () => setMindFocus(idx));
+    el.addEventListener("click", () => setMindFocus(idx));
+  });
+
+  // ===== SECTION 08: INTERACTIVE TERMINAL =====
+  const consoleOutput = document.getElementById("consoleOutput");
+  const consoleForm = document.getElementById("consoleForm");
+  const consoleInput = document.getElementById("consoleInput");
+  const cmdChips = Array.from(document.querySelectorAll(".cmd-chip"));
+  const cmdHistory = [];
+  let cmdHistIdx = 0;
+
+  const TERMINAL_COMMANDS = {
+    help: [
+      "Available commands:",
+      "  help      — show this command index",
+      "  whoami    — identity & discipline",
+      "  projects  — deployed ecosystem links",
+      "  arsenal   — core capabilities & ground work",
+      "  contact   — direct reach channels",
+      "  clear     — clear terminal buffer"
+    ],
+    whoami: [
+      "Aftab Khan (AK) — India",
+      "Cybersecurity Analyst • Penetration Tester • Builder",
+      "BSc Computer Science • Malware Analysis • Secure Web + Android",
+      "Motto: Break. Learn. Rebuild. // My life — my rule."
+    ],
+    projects: [
+      "01 // THE AFTAB ARCHIVE — https://the-aftab-archive.vercel.app",
+      "02 // ORBIT-AI          — https://github.com/aftabkhanldh/orbit-ai-releases",
+      "03 // AFTAB ART BLOG    — https://aftab.art.blog"
+    ],
+    arsenal: [
+      "• Penetration Testing (web, network, clear hardening reports)",
+      "• Malware Analysis (static & dynamic inspection)",
+      "• Secure Web + Android Builds (auth & row-level security)",
+      "• AI Prompt Engineering (practical workflows with guardrails)",
+      "Also: phone repair and unlocking, photography, financial advisory, cyber cafe operations."
+    ],
+    contact: [
+      "Email     — help.24x7.ak@gmail.com",
+      "WhatsApp  — +91 84375 19784 (wa.me/918437519784)",
+      "Instagram — instagram.com/aftab.khan.in"
+    ]
+  };
+
+  function appendTermLine(text, cls = "") {
+    if (!consoleOutput) return;
+    const div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.textContent = text;
+    consoleOutput.appendChild(div);
+    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+  }
+
+  function runTerminalCmd(raw) {
+    if (!consoleOutput) return;
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    cmdHistory.push(cmd);
+    cmdHistIdx = cmdHistory.length;
+
+    if (cmd === "clear") {
+      consoleOutput.innerHTML = "";
+      appendTermLine("Buffer cleared. Type 'help' or tap a chip.", "term-line-dim");
+      return;
+    }
+
+    appendTermLine(`ak@void:~$ ${cmd}`, "term-line-cmd");
+    const lines = TERMINAL_COMMANDS[cmd];
+    if (lines) {
+      lines.forEach((l) => appendTermLine(l));
+    } else {
+      appendTermLine(`command not found: ${cmd} — try 'help'`, "term-line-dim");
+    }
+  }
+
+  if (consoleOutput) {
+    appendTermLine("AK Shell ready. Tap a chip or type 'help'.", "term-line-dim");
+  }
+
+  if (consoleForm && consoleInput) {
+    consoleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runTerminalCmd(consoleInput.value);
+      consoleInput.value = "";
+    });
+
+    consoleInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" && cmdHistory.length > 0) {
+        e.preventDefault();
+        cmdHistIdx = Math.max(0, cmdHistIdx - 1);
+        consoleInput.value = cmdHistory[cmdHistIdx] || "";
+      } else if (e.key === "ArrowDown" && cmdHistory.length > 0) {
+        e.preventDefault();
+        cmdHistIdx = Math.min(cmdHistory.length, cmdHistIdx + 1);
+        consoleInput.value = cmdHistory[cmdHistIdx] || "";
+      }
+    });
+  }
+
+  cmdChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const cmd = chip.getAttribute("data-cmd") || "";
+      runTerminalCmd(cmd);
+      if (consoleInput) consoleInput.focus({ preventScroll: true });
+    });
+  });
+
+  // ===== SECTION 09: INITIATE SIGNAL (WhatsApp with encodeURIComponent) =====
+  const signalForm = document.getElementById("signalForm");
+  const sigStatus = document.getElementById("sigStatus");
+
+  if (signalForm) {
+    signalForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = (signalForm.querySelector("#sigName")?.value || "").trim();
+      const contact = (signalForm.querySelector("#sigContact")?.value || "").trim();
+      const message = (signalForm.querySelector("#sigMessage")?.value || "").trim();
+      if (!name || !contact || !message) return;
+
+      const bodyText =
+        `New Signal from Portfolio\n\n` +
+        `Name: ${name}\n` +
+        `Contact: ${contact}\n\n` +
+        `Message:\n${message}`;
+      const url = `https://wa.me/918437519784?text=${encodeURIComponent(bodyText)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      if (sigStatus) {
+        sigStatus.textContent = "Signal prepared — WhatsApp opened in a new tab.";
+      }
+    });
+  }
+
   // ===== BOOT =====
   buildBronzeDialRings();
   buildDoors();
